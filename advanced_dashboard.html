@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚚 Advanced Logistics Optimizer - Chachoengsao</title>
+    <script src='https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.js'></script>
+    <link href='https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.css' rel='stylesheet' />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        
+        body { 
+            background: linear-gradient(135deg, #0f0f1a 0%, #1a1a2e 50%, #16213e 100%);
+            min-height: 100vh; 
+            color: #e0e0e0;
+        }
+        
+        .header {
+            background: linear-gradient(90deg, #1a1a2e 0%, #2d1b4e 50%, #1e3a5f 100%);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #00d9ff;
+            box-shadow: 0 4px 30px rgba(0,217,255,0.2);
+        }
+        
+        .header h1 {
+            font-size: 1.6rem;
+            background: linear-gradient(90deg, #00d9ff, #00ff88, #ff6b6b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradient 3s ease infinite;
+        }
+        
+        @keyframes gradient {
+            0%, 100% { filter: hue-rotate(0deg); }
+            50% { filter: hue-rotate(30deg); }
+        }
+        
+        .kpi-bar {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .kpi {
+            background: rgba(255,255,255,0.05);
+            padding: 10px 20px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .kpi-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        
+        .kpi-label {
+            font-size: 0.7rem;
+            color: #888;
+        }
+        
+        .main {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 15px;
+            padding: 15px;
+            height: calc(100vh - 80px);
+        }
+        
+        .map-container {
+            background: #1e1e30;
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        #map { width: 100%; height: 100%; }
+        
+        .map-controls {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .map-btn {
+            background: rgba(30,30,48,0.95);
+            border: 1px solid rgba(0,217,255,0.3);
+            color: #fff;
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .map-btn:hover {
+            background: rgba(0,217,255,0.2);
+            border-color: #00d9ff;
+            transform: translateX(5px);
+        }
+        
+        .map-btn.active {
+            background: rgba(0,217,255,0.3);
+            border-color: #00d9ff;
+        }
+        
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            overflow-y: auto;
+        }
+        
+        .card {
+            background: linear-gradient(145deg, #1e1e30 0%, #252545 100%);
+            border-radius: 12px;
+            padding: 15px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        
+        .card h3 {
+            color: #00d9ff;
+            font-size: 0.95rem;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+        
+        .stat {
+            background: rgba(0,0,0,0.2);
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .stat-val {
+            font-size: 1.4rem;
+            font-weight: bold;
+        }
+        
+        .stat-lbl {
+            font-size: 0.7rem;
+            color: #888;
+            margin-top: 4px;
+        }
+        
+        .problem-list {
+            max-height: 250px;
+            overflow-y: auto;
+        }
+        
+        .problem-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            margin: 5px 0;
+            background: rgba(0,0,0,0.2);
+            border-radius: 8px;
+            border-left: 4px solid;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .problem-item:hover {
+            background: rgba(255,255,255,0.05);
+            transform: translateX(5px);
+        }
+        
+        .problem-item.remove { border-color: #ff4757; }
+        .problem-item.review { border-color: #ffa502; }
+        .problem-item.consider { border-color: #ffdd59; }
+        .problem-item.keep { border-color: #2ed573; }
+        
+        .item-info { flex: 1; }
+        .item-code { font-weight: bold; font-size: 0.9rem; }
+        .item-ward { font-size: 0.75rem; color: #888; }
+        .item-meta { font-size: 0.7rem; color: #666; margin-top: 3px; }
+        
+        .item-score {
+            font-size: 0.85rem;
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-weight: bold;
+        }
+        
+        .score-high { background: rgba(255,71,87,0.3); color: #ff4757; }
+        .score-medium { background: rgba(255,165,2,0.3); color: #ffa502; }
+        .score-low { background: rgba(46,213,115,0.3); color: #2ed573; }
+        
+        .legend {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 6px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.75rem;
+            padding: 5px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 5px;
+        }
+        
+        .legend-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+        
+        .chart-container {
+            height: 120px;
+        }
+        
+        .filter-section {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+        
+        .filter-btn {
+            padding: 6px 12px;
+            border-radius: 15px;
+            border: 1px solid rgba(255,255,255,0.2);
+            background: transparent;
+            color: #aaa;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .filter-btn:hover, .filter-btn.active {
+            background: rgba(0,217,255,0.2);
+            border-color: #00d9ff;
+            color: #fff;
+        }
+        
+        .mapboxgl-popup-content {
+            background: rgba(30,30,48,0.98) !important;
+            color: #fff !important;
+            border-radius: 12px !important;
+            padding: 0 !important;
+            border: 1px solid rgba(0,217,255,0.3) !important;
+            overflow: hidden;
+            min-width: 280px;
+        }
+        
+        .popup-header {
+            background: linear-gradient(90deg, #0f3460, #533483);
+            padding: 12px 15px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .popup-title {
+            font-weight: bold;
+            color: #fff;
+            font-size: 1rem;
+        }
+        
+        .popup-subtitle {
+            font-size: 0.75rem;
+            color: #aaa;
+        }
+        
+        .popup-body {
+            padding: 12px 15px;
+        }
+        
+        .popup-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 4px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        
+        .popup-label { color: #888; font-size: 0.8rem; }
+        .popup-value { color: #fff; font-weight: 500; font-size: 0.85rem; }
+        
+        .popup-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        
+        .badge-remove { background: #ff4757; }
+        .badge-review { background: #ffa502; color: #000; }
+        .badge-consider { background: #ffdd59; color: #000; }
+        .badge-keep { background: #2ed573; color: #000; }
+        
+        .mapboxgl-popup-close-button {
+            color: #fff !important;
+            font-size: 18px !important;
+            padding: 5px 10px !important;
+        }
+        
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: rgba(0,0,0,0.2); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb { background: rgba(0,217,255,0.3); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(0,217,255,0.5); }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div>
+            <h1>🚚 Advanced Logistics Optimizer</h1>
+            <div style="color: #888; font-size: 0.8rem;">Chachoengsao Province, Thailand • 36 Delivery Points</div>
+        </div>
+        <div class="kpi-bar">
+            <div class="kpi">
+                <div class="kpi-value" style="color: #00ff88;">276km</div>
+                <div class="kpi-label">Tổng TSP</div>
+            </div>
+            <div class="kpi">
+                <div class="kpi-value" style="color: #ff4757;">1</div>
+                <div class="kpi-label">Nên loại bỏ</div>
+            </div>
+            <div class="kpi">
+                <div class="kpi-value" style="color: #ffa502;">6</div>
+                <div class="kpi-label">Cần xem xét</div>
+            </div>
+            <div class="kpi">
+                <div class="kpi-value" style="color: #2ed573;">22</div>
+                <div class="kpi-label">Giữ lại</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="main">
+        <div class="map-container">
+            <div id="map"></div>
+            <div class="map-controls">
+                <button class="map-btn active" onclick="toggleLayer('all')">🗺️ Tất cả điểm</button>
+                <button class="map-btn" onclick="toggleLayer('outliers')">⚠️ Chỉ Outliers</button>
+                <button class="map-btn" onclick="toggleHeatmap()">🔥 Heatmap đơn hàng</button>
+                <button class="map-btn" onclick="toggleConvexHull()">📐 Convex Hull</button>
+                <button class="map-btn" onclick="toggleClusters()">🔵 Clusters (eps=3km)</button>
+                <button class="map-btn" onclick="fitBounds()">🎯 Fit to bounds</button>
+            </div>
+        </div>
+        
+        <div class="sidebar">
+            <div class="card">
+                <h3>📊 Thống kê phân tích</h3>
+                <div class="stats-grid">
+                    <div class="stat">
+                        <div class="stat-val" style="color: #00d9ff;">36</div>
+                        <div class="stat-lbl">Tổng điểm</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-val" style="color: #ff6b6b;">0</div>
+                        <div class="stat-lbl">Outlier (3km)</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-val" style="color: #ffd93d;">0</div>
+                        <div class="stat-lbl">Outlier (4km)</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-val" style="color: #6bcb77;">21.1km</div>
+                        <div class="stat-lbl">TB từ tâm</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3>🎯 Lọc theo khuyến nghị</h3>
+                <div class="filter-section">
+                    <button class="filter-btn active" onclick="filterPoints('all')">Tất cả (36)</button>
+                    <button class="filter-btn" onclick="filterPoints('remove')">Nên loại (1)</button>
+                    <button class="filter-btn" onclick="filterPoints('review')">Xem xét (6)</button>
+                    <button class="filter-btn" onclick="filterPoints('consider')">Cân nhắc (7)</button>
+                    <button class="filter-btn" onclick="filterPoints('keep')">Giữ lại (22)</button>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3>🔍 Chú thích màu</h3>
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-dot" style="background: #ff4757;"></div>
+                        <span>Nên loại bỏ</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-dot" style="background: #ffa502;"></div>
+                        <span>Cần xem xét</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-dot" style="background: #ffdd59;"></div>
+                        <span>Có thể cân nhắc</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-dot" style="background: #2ed573;"></div>
+                        <span>Giữ lại</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-dot" style="background: #00d9ff;"></div>
+                        <span>Centroid</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-dot" style="background: #9c88ff;"></div>
+                        <span>Convex Hull</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card" style="flex: 1;">
+                <h3>📋 Top 10 điểm có vấn đề</h3>
+                <div class="problem-list" id="problemList">
+                    
+                    <div class="problem-item remove" 
+                         onclick="flyToPoint(200653)">
+                        <div class="item-info">
+                            <div class="item-code">KH: 200653</div>
+                            <div class="item-ward">ดอนฉิมพลี</div>
+                            <div class="item-meta">Đơn: 368 | Khoảng cách: 37.1km | MC: 29.0km</div>
+                        </div>
+                        <div class="item-score score-high">62</div>
+                    </div>
+                    
+                    <div class="problem-item review" 
+                         onclick="flyToPoint(202038)">
+                        <div class="item-info">
+                            <div class="item-code">KH: 202038</div>
+                            <div class="item-ward">พนมสารคาม</div>
+                            <div class="item-meta">Đơn: 233 | Khoảng cách: 25.5km | MC: 23.2km</div>
+                        </div>
+                        <div class="item-score score-high">41</div>
+                    </div>
+                    
+                    <div class="problem-item review" 
+                         onclick="flyToPoint(230016)">
+                        <div class="item-info">
+                            <div class="item-code">KH: 230016</div>
+                            <div class="item-ward">เขาหินซ้อน</div>
+                            <div class="item-meta">Đơn: 18 | Khoảng cách: 41.1km | MC: 0.0km</div>
+                        </div>
+                        <div class="item-score score-medium">40</div>
+                    </div>
+                    
+                    <div class="problem-item review" 
+                         onclick="flyToPoint(211189)">
+                        <div class="item-info">
+                            <div class="item-code">KH: 211189</div>
+                            <div class="item-ward">เขาหินซ้อน</div>
+                            <div class="item-meta">Đơn: 32 | Khoảng cách: 41.0km | MC: 0.0km</div>
+                        </div>
+                        <div class="item-score score-medium">38</div>
+                    </div>
+                    
+                    <div class="problem-item review" 
+                         onclick="flyToPoint(200560)">
+                        <div class="item-info">
+                            <div class="item-code">KH: 200560</div>
+                            <div class="item-ward">หน้าเมือง</div>
+                            <div class="item-meta">Đơn: 90 | Khoảng cách: 41.1km | MC: 0.0km</div>
+                        </div>
+                        <div class="item-score score-medium">38</div>
+                    </div>
+                    
+                    <div class="problem-item review" 
+                         onclick="flyToPoint(215535)">
+                        <div class="item-info">
+                            <div class="item-code">KH: 215535</div>
+                            <div class="item-ward">สองคลอง</div>
+                            <div class="item-meta">Đơn: 42 | Khoảng cách: 32.2km | MC: 0.0km</div>
+                        </div>
+                        <div class="item-score score-medium">36</div>
+                    </div>
+                    
+                    <div class="problem-item review" 
+                         onclick="flyToPoint(213702)">
+                        <div class="item-info">
+                            <div class="item-code">KH: 213702</div>
+                            <div class="item-ward">บางน้ำเปรี้ยว</div>
+                            <div class="item-meta">Đơn: 28 | Khoảng cách: 24.5km | MC: 6.5km</div>
+                        </div>
+                        <div class="item-score score-medium">35</div>
+                    </div>
+                    
+                    <div class="problem-item consider" 
+                         onclick="flyToPoint(202720)">
+                        <div class="item-info">
+                            <div class="item-code">KH: 202720</div>
+                            <div class="item-ward">หน้าเมือง</div>
+                            <div class="item-meta">Đơn: 111 | Khoảng cách: 32.2km | MC: 0.0km</div>
+                        </div>
+                        <div class="item-score score-medium">34</div>
+                    </div>
+                    
+                    <div class="problem-item consider" 
+                         onclick="flyToPoint(215812)">
+                        <div class="item-info">
+                            <div class="item-code">KH: 215812</div>
+                            <div class="item-ward">ดงน้อย</div>
+                            <div class="item-meta">Đơn: 22 | Khoảng cách: 24.5km | MC: 0.0km</div>
+                        </div>
+                        <div class="item-score score-medium">34</div>
+                    </div>
+                    
+                    <div class="problem-item consider" 
+                         onclick="flyToPoint(224520)">
+                        <div class="item-info">
+                            <div class="item-code">KH: 224520</div>
+                            <div class="item-ward">บางปะกง</div>
+                            <div class="item-meta">Đơn: 90 | Khoảng cách: 24.5km | MC: 0.0km</div>
+                        </div>
+                        <div class="item-score score-medium">32</div>
+                    </div>
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        mapboxgl.accessToken = 'pk.eyJ1Ijoia2FpZHJvZ2VyIiwiYSI6ImNtY3N3eDNwaDE4a2sydm9zbm5iNzg5ajQifQ.Pb8u43XvIHre0QHGEMIbRQ';
+        
+        const geojson = {"type": "FeatureCollection", "features": [{"type": "Feature", "properties": {"type": "centroid", "name": "T\u00e2m khu v\u1ef1c"}, "geometry": {"type": "Point", "coordinates": [101.13106760047539, 13.676061353063174]}}, {"type": "Feature", "properties": {"type": "delivery", "code": "200637", "orders": 428, "ward": "\u0e1a\u0e32\u0e07\u0e1b\u0e30\u0e01\u0e07", "district": "\u0e2d\u0e33\u0e40\u0e20\u0e2d\u0e1a\u0e32\u0e07\u0e1b\u0e30\u0e01\u0e07", "tpl": "VIDA CHILD", "driver": "PT Driver 2", "address": "58/4-5 \u0e2b\u0e21\u0e39\u0e48 18", "dist_center": 24.45, "nearest_dist": 0.56, "avg_dist": 29.71, "marginal_cost": 2.0, "cluster_strict": 0, "cluster_medium": 0, "outlier_strict": false, "outlier_medium": false, "is_boundary": false, "score": 10.5, "recommendation": "Gi\u1eef l\u1ea1i", "priority": 28}, "geometry": {"type": "Point", "coordinates": [100.9907902, 13.5035506]}}, {"type": "Feature", "properties": {"type": "delivery", "code": "200653", "orders": 368, "ward": "\u0e14\u0e2d\u0e19\u0e09\u0e34\u0e21\u0e1e\u0e25\u0e35", "district": "\u0e2d\u0e33\u0e40\u0e20\u0e2d\u0e1a\u0e32\u0e07\u0e19\u0e49\u0e33\u0e40\u0e1b\u0e23\u0e35\u0e49\u0e22\u0e27", "tpl": "VIDA CHILD", "driver": "Vida Driver 1", "address": "18/116 \u0e23\u0e2b\u0e31\u0e2a\u0e1b\u0e13. 24170", "dist_center": 37.07, "nearest_dist": 14.51, "avg_dist": 42.3, "marginal_cost": 29.0, "cluster_strict": 0, "cluster_medium": 0, "outlier_strict": false, "outlier_medium": false, "is_boundary": true, "score": 61.7, "recommendation": "N\u00ean lo\u1ea1i b\u1ecf", "priority": 1}, "geometry": {"type": "Point", "coordinates": [100.9632738, 13.9669481]}}, {"type": "Feature", "properties": {"type": "delivery", "code": "202038", "orders": 233, "ward": "\u0e1e\u0e19\u0e21\u0e2a\u0e32\u0e23\u0e04\u0e32\u0e21", "district": "\u0e2d\u0e33\u0e40\u0e20\u0e2d\u0e1e\u0e19\u0e21\u0e2a\u0e32\u0e23\u0e04\u0e32\u0e21", "tpl": "FLASH EXPRESS NORMAL(API)", "driver": "ME Driver 1", "address": "910 \u0e2b\u0e21\u0e39\u0e48\u0e17\u0e35\u0e48 1 \u0e16\u0e19\u0e19\u0e40\u0e17\u0e28\u0e1a\u0e32\u0e25 8", "dist_center": 25.45, "nearest_dist": 9.6, "avg_dist": 32.0, "marginal_cost": 23.24, "cluster_strict": 0, "cluster_medium": 0, "outlier_strict": false, "outlier_medium": false, "is_boundary": false, "score": 40.9, "recommendation": "C\u1ea7n xem x\u00e9t", "priority": 2}, "geometry": {"type": "Point", "coordinates": [101.355430609577, 13.7460035817755]}}, {"type": "Feature", "properties": {"type": "delivery", "code": "200389", "orders": 204, "ward": "\u0e2b\u0e19\u0e49\u0e32\u0e40\u0e21\u0e37\u0e2d\u0e07", "district": "\u0e2d\u0e33\u0e40\u0e20\u0e2d\u0e40\u0e21\u0e37\u0e2d\u0e07\u0e09\u0e30\u0e40\u0e0a\u0e34\u0e07\u0e40\u0e17\u0e23\u0e32", "tpl": "VIDA CHILD", "driver": "Vida Driver 5", "address": "1108/4 \u0e16\u0e19\u0e19\u0e40\u0e17\u0e1e\u0e04\u0e38\u0e13\u0e32\u0e01\u0e23", "dist_center": 20.22, "nearest_dist": 5.29, "avg_dist": 27.59, "marginal_cost": 0.0, "cluster_strict": 0, "cluster_medium": 0, "outlier_strict": false, "outlier_medium": false, "is_boundary": false, "score": 17.3, "recommendation": "Gi\u1eef l\u1ea1i", "priority": 20}, "geometry": {"type": "Point", "coordinates": [100.99528925093, 13.5509450411271]}}, {"type": "Feature", "properties": {"type": "delivery", "code": "200249", "orders": 177, "ward": "\u0e2b\u0e19\u0e49\u0e32\u0e40\u0e21\u0e37\u0e2d\u0e07", "district": "\u0e2d\u0e33\u0e40\u0e20\u0e2d\u0e40\u0e21\u0e37\u0e2d\u0e07\u0e09\u0e30\u0e40\u0e0a\u0e34\u0e07\u0e40\u0e17\u0e23\u0e32", "tpl": "VIDA CHILD", "driver": "Vida Driver 4", "address": "461-463 \u0e16.\u0e28\u0e38\u0e02\u0e1b\u0e23\u0e30\u0e22\u0e39\u0e23", "dist_center": 20.65, "nearest_dist": 0.3, "avg_dist": 29.5, "marginal_cost": 0.0, "cluster_strict": 0, "cluster_medium": 0, "outlier_strict": false, "outlier_medium": false, "is_boundary": false, "score": 12.5, "recommendation": "Gi\u1eef l\u1ea1i", "priority": 25}, "geometry": {"type": "Point", "coordinates": [101.059949993543, 13.8484577179844]}}, {"type": "Feature", "properties": {"type": "delivery", "code": "200234", "orders": 176, "ward": "\u0e2b\u0e19\u0e49\u0e32\u0e40\u0e21\u0e37\u0e2d\u0e07", "district": "\u0e2d\u0e33\u0e40\u0e20\u0e2d\u0e40\u0e21\u0e37\u0e2d\u0e07\u0e09\u0e30\u0e40\u0e0a\u0e34\u0e07\u0e40\u0e17\u0e23\u0e32", "tpl": "VIDA CHILD", "driver": "Vida Driver 2", "address": "147 \u0e16\u0e19\u0e19\u0e28\u0e38\u0e02\u0e1b\u0e23\u0e30\u0e22\u0e39\u0e23", "dist_center": 15.92, "nearest_dist": 1.79, "avg_dist": 26.82, "marginal_cost": 0.0, "cluster_strict": 0, "cluster_medium": 0, "outlier_strict": false, "outlier_medium": false, "is_boundary": false, "score": 9.7, "recommendation": "Gi\u1eef l\u1ea1i", "priority": 29}, "geometry": {"type": "Point", "coordinates": [101.260909568613, 13.6083152075525]}}, {"type": "Feature", "properties": {"type": "delivery", "code": "200554", "orders": 148, "ward": "\u0e17\u0e48\u0e32\u0e2a\u0e30\u0e2d\u0e49\u0e32\u0e19", "district": "\u0e2d\u0e33\u0e40\u0e20\u0e2d\u0e1a\u0e32\u0e07\u0e1b\u0e30\u0e01\u0e07", "tpl": "VIDA CHILD", "driver": "Vida Driver 2", "address": "\u0e40\u0e25\u0e02\u0e17\u0e35\u0e48 99/149\u00a0 \u0e2b\u0e21\u0e39\u0e48\u0e1a\u0e49\u0e32\u0e19\u0e27\u0e34\u0e04\u0e17\u0e2d\u0e40\u0e23\u0e35\u0e22 \u0e01\u0e32\u0e23\u0e4c\u0e40\u0e14\u0e49\u0e19 \u0e27\u0e34\u0e25\u0e25\u0e4c \u0e21\u0e2d\u0e40\u0e15\u0e2d\u0e23\u0e4c\u0e40\u0e27\u0e22\u0e4c \u0e2b\u0e21\u0e39\u0e485 \u0e15.\u0e17\u0e48\u0e32\u0e2a\u0e30\u0e2d\u0e49\u0e32\u0e19 \u0e2d.", "dist_center": 20.22, "nearest_dist": 5.29, "avg_dist": 27.59, "marginal_cost": 0.0, "cluster_strict": 0, "cluster_medium": 0, "outlier_strict": false, "outlier_medium": false, "is_boundary": false, "score": 18.6, "recommendation": "Gi\u1eef l\u1ea1i", "priority": 19}, "geometry": {"type": "Point", "coordinates": [100.99528925093, 13.5509450411271]}}, {"type": "Feature", "properties": {"type": "delivery", "code": "200564", "orders": 144, "ward": "\u0e42\u0e1e\u0e23\u0e07\u0e2d\u0e32\u0e01\u0e32\u0e28", "district": "\u0e2d\u0e33\u0e40\u0e20\u0e2d\u0e1a\u0e32\u0e07\u0e19\u0e49\u0e33\u0e40\u0e1b\u0e23\u0e35\u0e49\u0e22\u0e27", "tpl": "PATTARA CHILD", "driver": "Vida Driver 2", "address": "299 \u0e2b\u0e21\u0e39\u0e48\u0e17\u0e35\u0e485", "dist_center": 20.65, "nearest_dist": 0.3, "avg_dist": 29.5, "marginal_cost": 0.0, "cluster_strict": 0, "cluster_medium": 0, "outlier_strict": false, "outlier_medium": false, "is_boundary": false, "score": 13.3, "recommendation": "Gi\u1eef l\u1ea1i", "priority": 24}, "geometry": {"type": "Point", "coordinates": [101.059949993543, 13.8484577179844]}}, {"type": "Feature", "properties": {"type": "delivery", "code": "200699", "orders": 131, "ward": "\u0e41\u0e1b\u0e25\u0e07\u0e22\u0e32\u0e27", "district": "\u0e2d\u0e33\u0e40\u0e20\u0e2d\u0e41\u0e1b\u0e25\u0e07\u0e22\u0e32\u0e27", "tpl": "DHL Service", "driver": "ME Driver 1", "address": "**\u0e17\u0e38\u0e01\u0e27\u0e31\u0e19\u0e2d\u0e31\u0e07\u0e04\u0e32\u0e23 \u0e08\u0e31\u0e14\u0e2a\u0e48\u0e07\u0e2b\u0e25\u0e31\u0e07 15.00** 202/32 \u0e21.5", "dist_center": 15.92, "nearest_dist": 1.79, "avg_dist": 26.82, "marginal_cost": 0.0, "cluster_strict": 0, "cluster_medium": 0, "outlier_strict": false, "outlier_medium": false, "is_boundary": false, "score": 10.8, "recommendation": "Gi\u1eef l\u1ea1i", "priority": 27}, "geometry": {"type": "Point", "coordinates": [101.260909568613, 13.6083152075525]}}, {"type": "Feature", "properties": {"type": "delivery", "code": "202720", "orders": 111, "ward": "\u0e2b\u0e19\u0e49\u0e32\u0e40\u0e21\u0e37\u0e2d\u0e07", "district": "\u0e2d\u0e33\u0e40\u0e20\u0e2d\u0e40\u0e21\u0e37\u0e2d\u0e07\u0e09\u0e30\u0e40\u0e0a\u0e34\u0e07\u0e40\u0e17\u0e23\u0e32", "tpl": "VIDA CHILD", "driver": "Vida Driver 3", "address": "12/4 \u0e16.\u0e1b\u0e23\u0e30\u0e0a\u0e32\u0e2a\u0e23\u0e23\u0e04\u0e4c \u0e15.\u0e2b\u0e19\u0e49\u0e32\u0e40\u0e21\u0e37\u0e2d \u0e2d.\u0e40\u0e21\u0e37\u0e2d\u0e07 \u0e08.\u0e09\u0e30\u0e40\u0e0a\u0e34\u0e07\u0e40\u0e17\u0e23\u0e32 24000", "dist_center": 32.19, "nearest_dist": 6.11, "avg_dist": 36.52, "marginal_cost": 0.0, "cluster_strict": 0, "cluster_medium": 0, "outlier_strict": false, "outlier_medium": false, "is_boundary": true, "score": 34.2, "recommendation": "C\u00f3 th\u1ec3 c\u00e2n nh\u1eafc", "priority": 8}, "geometry": {"type": "Point", "coordinates": [100.895779005002, 13.4986199969311]}}, {"type": "Feature", "properties": {"type": "delivery", "code": "201622", "orders": 94, "ward": "\u0e1a\u0e32\u0e07\u0e1e\u0e23\u0e30", "district": "\u0e2d\u0e33\u0e40\u0e20\u0e2d\u0e40\u0e21\u0e37\u0e2d\u0e07\u0e09\u0e30\u0e40\u0e0a\u0e34\u0e07\u0e40\u0e17\u0e23\u0e32", "tpl": "VIDA CHILD", "driver": "PT Driver 4", "address": "84/2 \u0e2b\u0e21\u0e39\u0e48 10", "dist_center": 20.41, "nearest_dist": 0.3, "avg_dist": 29.33, "marginal_cost": 0.0, "cluster_strict": 0, "cluster_medium": 0, "outlier_strict": false, "outlier_medium": false, "is_boundary": false, "score": 14.2, "recommendation": "Gi\u1eef l\u1ea1i", "priority": 23}, "geometry": {"type": "Point", "coordinates": [101.059268879771, 13.8458329916765]}}, {"type": "Feature", "properties": {"type": "delivery", "code": "206144", "orders": 92, "ward": "\u0e2b\u0e31\u0e27\u0e2a\u0e33\u0e42\u0e23\u0e07", "district": "\u0e2d\u0e33\u0e40\u0e20\u0e2d\u0e41\u0e1b\u0e25\u0e07\u0e22\u0e32\u0e27", "tpl": "IE EXPRESS CHILD", "driver": "ME Driver 2", "address": "110/4 \u0e2b\u0e21\u0e39\u0e48 9", "dist_center": 20.13, "nearest_dist": 4.24, "avg_dist": 28.51, "marginal_cost": 0.28, "cluster_strict": 0, "cluster_medium": 0, "outlier_strict": false, "outlier_medium": false, "is_boundary": false, "score": 19.2, "recommendation": "Gi\u1eef l\u1ea1i", "priority": 18}, "geometry": {"type": "Point", "coordinates": [101.306228100626, 13.6144815229594]}}, {"type": "Feature", "properties": {"type": "delivery", "code": "224520", "orders": 90, "ward": "\u0e1a\u0e32\u0e07\u0e1b\u0e30\u0e01\u0e07", "district": "\u0e2d\u0e33\u0e40\u0e20\u0e2d\u0e1a\u0e32\u0e07\u0e1b\u0e30\u0e01\u0e07", "tpl": "VIDA CHACHOENGSAO", "driver": "Vida Driver 7", "address": "89/5 \u0e2b\u0e21\u0e39\u0e48\u0e17\u0e35\u0e48 11", "dist_center": 24.45, "nearest_dist": 9.6, "avg_dist": 32.6, "marginal_cost": 0.0, "cluster_strict": 0, "cluster_medium": 0, "outlier_strict": false, "outlier_medium": false, "is_boundary": false, "score": 32.0, "recommendation": "C\u00f3 th\u1ec3 c\u00e2n nh\u1eafc", "priority": 10}, "geometry": {"type": "Point", "coordinates": [101.304845652784, 13.8169987623521]}}, {"type": "Feature", "properties": {"type": "delivery", "code": "200560", "orders": 90, "ward": "\u0e2b\u0e19\u0e49\u0e32\u0e40\u0e21\u0e37\u0e2d\u0e07", "district": "\u0e2d\u0e33\u0e40\u0e20\u0e2d\u0e40\u0e21\u0e37\u0e2d\u0e07\u0e09\u0e30\u0e40\u0e0a\u0e34\u0e07\u0e40\u0e17\u0e23\u0e32", "tpl": "VIDA CHILD", "driver": "PT Driver 2", "address": "28/76 \u0e16\u0e19\u0e19\u0e28\u0e23\u0e35\u0e42\u0e2a\u0e18\u0e23\u0e15\u0e31\u0e14\u0e43\u0e2b\u0e21\u0e48", "dist_center": 41.14, "nearest_dist": 0.17, "avg_dist": 45.46, "marginal_cost": 0.0, "cluster_strict": 0, "cluster_medium": 0, "outlier_strict": false, "outlier_medium": false, "is_boundary": true, "score": 38.0, "recommendation": "C\u1ea7n xem x\u00e9t", "priority": 5}, "geometry": {"type": "Point", "coordinates": [101.502058086535, 13.7598061850918]}}, {"type": "Feature", "properties": {"type": "delivery", "code": "212986", "orders": 78, "ward": "\u0e41\u0e1b\u0e25\u0e07\u0e22\u0e32\u0e27", "district": "\u0e2d\u0e33\u0e40\u0e20\u0e2d\u0e41\u0e1b\u0e25\u0e07\u0e22\u0e32\u0e27", "tpl": "IE EXPRESS CHILD", "driver": "ME Driver 1", "address": "139/17 \u0e21.5 \u0e15.\u0e41\u0e1b\u0e25\u0e07\u0e22\u0e32\u0e27 \u0e2d.\u0e41\u0e1b\u0e25\u0e07\u0e22\u0e32\u0e27 \u0e08.\u0e09\u0e30\u0e40\u0e0a\u0e34\u0e07\u0e40\u0e17\u0e23\u0e32 24190", "dist_center": 15.61, "nearest_dist": 1.79, "avg_dist": 26.05, "marginal_cost": 2.0, "cluster_strict": 0, "cluster_medium": 0, "outlier_strict": false, "outlier_medium": false, "is_boundary": false, "score": 12.4, "recommendation": "Gi\u1eef l\u1ea1i", "priority": 26}, "geometry": {"type": "Point", "coordinates": [101.249923171193, 13.5962954874204]}}, {"type": "Feature", "properties": {"type": "delivery", "code": "201624", "orders": 71, "ward": "\u0e1a\u0e32\u0e07\u0e40\u0e15\u0e22", "district": "\u0e2d\u0e33\u0e40\u0e20\u0e2d\u0e40\u0e21\u0e37\u0e2d\u0e07\u0e09\u0e30\u0e40\u0e0a\u0e34\u0e07\u0e40\u0e17\u0e23\u0e32", "tpl": "VIDA CHILD", "driver": "Vida Driver 4", "address": "26/3 \u0e2b\u0e21\u0e39\u0e4813", "dist_center": 22.32, "nearest_dist": 6.13, "avg_dist": 29.0, "marginal_cost": 0.0, "cluster_strict": 0, "cluster_medium": 0, "outlier_strict": false, "outlier_medium": false, "is_boundary": false, "score": 23.9, "recommendation": "Gi\u1eef l\u1ea1i", "priority": 15}, "geometry": {"type": "Point", "coordinates": [100.941150496884, 13.5970430362007]}}, {"type": "Feature", "properties": {"type": "delivery", "code": "211665", "orders": 62, "ward": "\u0e2b\u0e19\u0e49\u0e32\u0e40\u0e21\u0e37\u0e2d\u0e07", "district": "\u0e2d\u0e33\u0e40\u0e20\u0e2d\u0e40\u0e21\u0e37\u0e2d\u0e07\u0e09\u0e30\u0e40\u0e0a\u0e34\u0e07\u0e40\u0e17\u0e23\u0e32", "tpl": "VIDA CHILD", "driver": "Vida Driver 2", "address": "92/5 \u0e16.\u0e21\u0e2b\u0e32\u0e08\u0e31\u0e01\u0e23\u0e1e\u0e23\u0e23\u0e14\u0e34\u0e4c \u0e15.\u0e2b\u0e19\u0e49\u0e32\u0e40\u0e21\u0e37\u0e2d\u0e07 \u0e2d.\u0e40\u0e21\u0e37\u0e2d\u0e07 \u0e08.\u0e09\u0e30\u0e40\u0e0a\u0e34\u0e07\u0e40\u0e17\u0e23\u0e32 24000", "dist_center": 7.19, "nearest_dist": 1.22, "avg_dist": 21.75, "marginal_cost": 0.41, "cluster_strict": 0, "cluster_medium": 0, "outlier_strict": false, "outlier_medium": false, "is_boundary": false, "score": 2.8, "recommendation": "Gi\u1eef l\u1ea1i", "priority": 33}, "geometry": {"type": "Point", "coordinates": [101.0670182, 13.6935078]}}, {"type": "Feature", "properties": {"type": "delivery", "code": "232421", "orders": 60, "ward": "\u0e1a\u0e32\u0e07\u0e1b\u0e30\u0e01\u0e07", "district": "\u0e2d\u0e33\u0e40\u0e20\u0e2d\u0e1a\u0e32\u0e07\u0e1b\u0e30\u0e01\u0e07", "tpl": "VIDA CHACHOENGSAO", "driver": "PT Driver 2", "address": "97 \u0e21.10", "dist_center": 24.76, "nearest_dist": 0.56, "avg_dist": 29.88, "marginal_cost": 1.09, "cluster_strict": 0, "cluster_medium": 0, "outlier_strict": false, "outlier_medium": false, "is_boundary": false, "score": 19.2, "recommendation": "Gi\u1eef l\u1ea1i", "priority": 17}, "geometry": {"type": "Point", "coordinates": [100.985664, 13.5039353]}}, {"type": "Feature", "properties": {"type": "delivery", "code": "201571", "orders": 59, "ward": "\u0e2b\u0e19\u0e2d\u0e07\u0e41\u0e2b\u0e19", "district": "\u0e2d\u0e33\u0e40\u0e20\u0e2d\u0e1e\u0e19\u0e21\u0e2a\u0e32\u0e23\u0e04\u0e32\u0e21", "tpl": "DHL Service", "driver": "PT Driver 2", "address": "113/3 \u0e2b\u0e21\u0e39\u0e48 7", "dist_center": 25.37, "nearest_dist": 6.87, "avg_dist": 32.03, "marginal_cost": 2.91, "cluster_strict": 0, "cluster_medium": 0, "outlier_strict": false, "outlier_medium": false, "is_boundary": true, "score": 30.7, "recommendation": "C\u00f3 th\u1ec3 c\u00e2n nh\u1eafc", "priority": 11}, "geometry": {"type": "Point", "coordinates": [101.363201022995, 13.6419506413783]}}, {"type": "Feature", "properties": {"type": "delivery", "code": "223917", "orders": 56, "ward": "\u0e2b\u0e19\u0e49\u0e32\u0e40\u0e21\u0e37\u0e2d\u0e07", "district": "\u0e2d\u0e33\u0e40\u0e20\u0e2d\u0e40\u0e21\u0e37\u0e2d\u0e07\u0e09\u0e30\u0e40\u0e0a\u0e34\u0e07\u0e40\u0e17\u0e23\u0e32", "tpl": "BUYMED_EXPRESS_CHILD", "driver": "rider.charern.f", "address": "1059/1 \u0e16\u0e19\u0e19 \u0e40\u0e17\u0e1e\u0e04\u0e38\u0e13\u0e32\u0e01\u0e23", "dist_center": 8.18, "nearest_dist": 1.36, "avg_dist": 21.89, "marginal_cost": 0.0, "cluster_strict": 0, "cluster_medium": 0, "outlier_strict": false, "outlier_medium": false, "is_boundary": false, "score": 3.7, "recommendation": "Gi\u1eef l\u1ea1i", "priority": 31}, "geometry": {"type": "Point", "coordinates": [101.0556876, 13.6691145]}}, {"type": "Feature", "properties": {"type": "delivery", "code": "215535", "orders": 42, "ward": "\u0e2a\u0e2d\u0e07\u0e04\u0e25\u0e2d\u0e07", "district": "\u0e2d\u0e33\u0e40\u0e20\u0e2d\u0e1a\u0e32\u0e07\u0e1b\u0e30\u0e01\u0e07", "tpl": "IE EXPRESS CHILD", "driver": "Vida Driver 7", "address": "37/2 \u0e21.2", "dist_center": 32.19, "nearest_dist": 6.11, "avg_dist": 36.52, "marginal_cost": 0.0, "cluster_strict": 0, "cluster_medium": 0, "outlier_strict": false, "outlier_medium": false, "is_boundary": false, "score": 35.9, "recommendation": "C\u1ea7n xem x\u00e9t", "priority": 6}, "geometry": {"type": "Point", "coordinates": [100.895779005002, 13.4986199969311]}}, {"type": "Feature", "properties": {"type": "delivery", "code": "218961", "orders": 41, "ward": "\u0e1a\u0e32\u0e07\u0e19\u0e49\u0e33\u0e40\u0e1b\u0e23\u0e35\u0e49\u0e22\u0e27", "district": "\u0e2d\u0e33\u0e40\u0e20\u0e2d\u0e1a\u0e32\u0e07\u0e19\u0e49\u0e33\u0e40\u0e1b\u0e23\u0e35\u0e49\u0e22\u0e27", "tpl": "VIDA CHILD", "driver": "Vida Driver 1", "address": "55/1 \u0e21.8", "dist_center": 20.41, "nearest_dist": 0.3, "avg_dist": 29.33, "marginal_cost": 0.0, "cluster_strict": 0, "cluster_medium": 0, "outlier_strict": false, "outlier_medium": false, "is_boundary": false, "score": 15.4, "recommendation": "Gi\u1eef l\u1ea1i", "priority": 22}, "geometry": {"type": "Point", "coordinates": [101.059268879771, 13.8458329916765]}}, {"type": "Feature", "properties": {"type": "delivery", "code": "213282", "orders": 40, "ward": "\u0e2b\u0e2d\u0e21\u0e28\u0e35\u0e25", "district": "\u0e2d\u0e33\u0e40\u0e20\u0e2d\u0e1a\u0e32\u0e07\u0e1b\u0e30\u0e01\u0e07", "tpl": "VIDA CHILD", "driver": "Vida Driver 7", "address": "30/4 \u0e21.3 \u0e15.\u0e2b\u0e2d\u0e21\u0e28\u0e35\u0e25 \u0e2d.\u0e1a\u0e32\u0e07\u0e1b\u0e30\u0e01\u0e07 \u0e08\u0e30\u0e09\u0e30\u0e40\u0e0a\u0e34\u0e07\u0e40\u0e17\u0e23\u0e32 24180", "dist_center": 27.75, "nearest_dist": 6.11, "avg_dist": 31.91, "marginal_cost": 0.25, "cluster_strict": 0, "cluster_medium": 0, "outlier_strict": false, "outlier_medium": false, "is_boundary": false, "score": 30.2, "recommendation": "C\u00f3 th\u1ec3 c\u00e2n nh\u1eafc", "priority": 12}, "geometry": {"type": "Point", "coordinates": [100.9081021, 13.5522442]}}, {"type": "Feature", "properties": {"type": "delivery", "code": "211189", "orders": 32, "ward": "\u0e40\u0e02\u0e32\u0e2b\u0e34\u0e19\u0e0b\u0e49\u0e2d\u0e19", "district": "\u0e2d\u0e33\u0e40\u0e20\u0e2d\u0e1e\u0e19\u0e21\u0e2a\u0e32\u0e23\u0e04\u0e32\u0e21", "tpl": "FLASH EXPRESS NORMAL(API)", "driver": "PT Driver 5", "address": "337 \u0e21.2", "dist_center": 41.03, "nearest_dist": 0.17, "avg_dist": 44.07, "marginal_cost": 0.01, "cluster_strict": 0, "cluster_medium": 0, "outlier_strict": false, "outlier_medium": false, "is_boundary": true, "score": 38.5, "recommendation": "C\u1ea7n xem x\u00e9t", "priority": 4}, "geometry": {"type": "Point", "coordinates": [101.500784043338, 13.7606935606559]}}, {"type": "Feature", "properties": {"type": "delivery", "code": "213702", "orders": 28, "ward": "\u0e1a\u0e32\u0e07\u0e19\u0e49\u0e33\u0e40\u0e1b\u0e23\u0e35\u0e49\u0e22\u0e27", "district": "\u0e2d\u0e33\u0e40\u0e20\u0e2d\u0e1a\u0e32\u0e07\u0e19\u0e49\u0e33\u0e40\u0e1b\u0e23\u0e35\u0e49\u0e22\u0e27", "tpl": "VIDA CHILD", "driver": "Vida Driver 1", "address": "81/7 \u0e21.8", "dist_center": 24.49, "nearest_dist": 9.01, "avg_dist": 31.55, "marginal_cost": 6.52, "cluster_strict": 0, "cluster_medium": 0, "outlier_strict": false, "outlier_medium": false, "is_boundary": false, "score": 35.4, "recommendation": "C\u1ea7n xem x\u00e9t", "priority": 7}, "geometry": {"type": "Point", "coordinates": [100.9763292, 13.8370855]}}, {"type": "Feature", "properties": {"type": "delivery", "code": "220683", "orders": 28, "ward": "\u0e2b\u0e19\u0e49\u0e32\u0e40\u0e21\u0e37\u0e2d\u0e07", "district": "\u0e2d\u0e33\u0e40\u0e20\u0e2d\u0e40\u0e21\u0e37\u0e2d\u0e07\u0e09\u0e30\u0e40\u0e0a\u0e34\u0e07\u0e40\u0e17\u0e23\u0e32", "tpl": "VIDA CHILD", "driver": "Vida Driver 5", "address": "\u0e23\u0e49\u0e32\u0e19\u0e22\u0e32\u0e1a\u0e49\u0e32\u0e19\u0e40\u0e20\u0e2a\u0e31\u0e0a 152/314 \u0e16.\u0e23\u0e34\u0e21\u0e04\u0e25\u0e2d\u0e07\u0e17\u0e48\u0e32\u0e44\u0e02\u0e48", "dist_center": 5.58, "nearest_dist": 1.93, "avg_dist": 21.62, "marginal_cost": 0.21, "cluster_strict": 0, "cluster_medium": 0, "outlier_strict": false, "outlier_medium": false, "is_boundary": false, "score": 3.4, "recommendation": "Gi\u1eef l\u1ea1i", "priority": 32}, "geometry": {"type": "Point", "coordinates": [101.0844054, 13.6976371]}}, {"type": "Feature", "properties": {"type": "delivery", "code": "220488", "orders": 24, "ward": "\u0e2b\u0e19\u0e49\u0e32\u0e40\u0e21\u0e37\u0e2d\u0e07", "district": "\u0e2d\u0e33\u0e40\u0e20\u0e2d\u0e40\u0e21\u0e37\u0e2d\u0e07\u0e09\u0e30\u0e40\u0e0a\u0e34\u0e07\u0e40\u0e17\u0e23\u0e32", "tpl": "VIDA CHILD", "driver": "Vida Driver 6", "address": "\u0e01\u0e34\u0e48\u0e07\u0e01\u0e32\u0e0d\u0e08\u0e19\u0e4c\u0e40\u0e20\u0e2a\u0e31\u0e0a *** \u0e2a\u0e48\u0e07\u0e02\u0e2d\u0e07\u0e44\u0e14\u0e49\u0e15\u0e31\u0e49\u0e07\u0e41\u0e15\u0e48 10.00 \u0e19.", "dist_center": 7.29, "nearest_dist": 0.37, "avg_dist": 21.64, "marginal_cost": 0.0, "cluster_strict": 0, "cluster_medium": 0, "outlier_strict": false, "outlier_medium": false, "is_boundary": false, "score": 2.4, "recommendation": "Gi\u1eef l\u1ea1i", "priority": 36}, "geometry": {"type": "Point", "coordinates": [101.0640059, 13.6829578]}}, {"type": "Feature", "properties": {"type": "delivery", "code": "215812", "orders": 22, "ward": "\u0e14\u0e07\u0e19\u0e49\u0e2d\u0e22", "district": "\u0e2d\u0e33\u0e40\u0e20\u0e2d\u0e23\u0e32\u0e0a\u0e2a\u0e32\u0e2a\u0e4c\u0e19", "tpl": "DHL Service", "driver": "N/A", "address": "\u0e23\u0e1e.\u0e23\u0e32\u0e0a\u0e2a\u0e32\u0e2a\u0e4c\u0e19 114 \u0e21.1", "dist_center": 24.45, "nearest_dist": 9.6, "avg_dist": 32.6, "marginal_cost": 0.0, "cluster_strict": 0, "cluster_medium": 0, "outlier_strict": false, "outlier_medium": false, "is_boundary": false, "score": 33.6, "recommendation": "C\u00f3 th\u1ec3 c\u00e2n nh\u1eafc", "priority": 9}, "geometry": {"type": "Point", "coordinates": [101.304845652784, 13.8169987623521]}}, {"type": "Feature", "properties": {"type": "delivery", "code": "230016", "orders": 18, "ward": "\u0e40\u0e02\u0e32\u0e2b\u0e34\u0e19\u0e0b\u0e49\u0e2d\u0e19", "district": "\u0e2d\u0e33\u0e40\u0e20\u0e2d\u0e1e\u0e19\u0e21\u0e2a\u0e32\u0e23\u0e04\u0e32\u0e21", "tpl": "DHL Service", "driver": "N/A", "address": "868 \u0e21.2", "dist_center": 41.14, "nearest_dist": 0.17, "avg_dist": 45.46, "marginal_cost": 0.0, "cluster_strict": 0, "cluster_medium": 0, "outlier_strict": false, "outlier_medium": false, "is_boundary": false, "score": 39.8, "recommendation": "C\u1ea7n xem x\u00e9t", "priority": 3}, "geometry": {"type": "Point", "coordinates": [101.502058086535, 13.7598061850918]}}, {"type": "Feature", "properties": {"type": "delivery", "code": "201744", "orders": 16, "ward": "\u0e1a\u0e32\u0e07\u0e2a\u0e27\u0e19", "district": "\u0e2d\u0e33\u0e40\u0e20\u0e2d\u0e1a\u0e32\u0e07\u0e04\u0e25\u0e49\u0e32", "tpl": "VIDA CHILD", "driver": "Vida Driver 2", "address": "11/2 \u0e2b\u0e21\u0e39\u0e48 4 \u0e15.\u0e1a\u0e32\u0e07\u0e2a\u0e27\u0e19 \u0e2d.\u0e1a\u0e32\u0e07\u0e04\u0e25\u0e49\u0e32", "dist_center": 3.62, "nearest_dist": 6.35, "avg_dist": 22.14, "marginal_cost": 1.7, "cluster_strict": 0, "cluster_medium": 0, "outlier_strict": false, "outlier_medium": false, "is_boundary": false, "score": 9.7, "recommendation": "Gi\u1eef l\u1ea1i", "priority": 30}, "geometry": {"type": "Point", "coordinates": [101.164567, 13.6752847]}}, {"type": "Feature", "properties": {"type": "delivery", "code": "203895", "orders": 15, "ward": "\u0e41\u0e1b\u0e25\u0e07\u0e22\u0e32\u0e27", "district": "\u0e2d\u0e33\u0e40\u0e20\u0e2d\u0e41\u0e1b\u0e25\u0e07\u0e22\u0e32\u0e27", "tpl": "IE EXPRESS CHILD", "driver": "N/A", "address": "\u0e04\u0e25\u0e34\u0e19\u0e34\u0e01\u0e23\u0e31\u0e01\u0e29\u0e32\u0e2a\u0e31\u0e15\u0e27\u0e4c\u0e1a\u0e33\u0e23\u0e38\u0e07\u0e2a\u0e38\u0e02", "dist_center": 19.3, "nearest_dist": 3.56, "avg_dist": 28.17, "marginal_cost": 1.6, "cluster_strict": 0, "cluster_medium": 0, "outlier_strict": false, "outlier_medium": false, "is_boundary": true, "score": 20.0, "recommendation": "Gi\u1eef l\u1ea1i", "priority": 16}, "geometry": {"type": "Point", "coordinates": [101.282538901261, 13.5841218382524]}}, {"type": "Feature", "properties": {"type": "delivery", "code": "205775", "orders": 12, "ward": "\u0e2b\u0e19\u0e49\u0e32\u0e40\u0e21\u0e37\u0e2d\u0e07", "district": "\u0e2d\u0e33\u0e40\u0e20\u0e2d\u0e40\u0e21\u0e37\u0e2d\u0e07\u0e09\u0e30\u0e40\u0e0a\u0e34\u0e07\u0e40\u0e17\u0e23\u0e32", "tpl": "VIDA CHACHOENGSAO", "driver": "PT Driver 1", "address": "12/14 \u0e2b\u0e21\u0e39\u0e48\u0e1a\u0e49\u0e32\u0e19\u0e01\u0e34\u0e15\u0e22\u0e32\u0e41\u0e25\u0e19\u0e14\u0e4c \u0e16\u0e19\u0e19 \u0e1b\u0e23\u0e30\u0e0a\u0e32\u0e2a\u0e23\u0e23\u0e04\u0e4c", "dist_center": 7.38, "nearest_dist": 0.27, "avg_dist": 21.65, "marginal_cost": 0.08, "cluster_strict": 0, "cluster_medium": 0, "outlier_strict": false, "outlier_medium": false, "is_boundary": false, "score": 2.6, "recommendation": "Gi\u1eef l\u1ea1i", "priority": 35}, "geometry": {"type": "Point", "coordinates": [101.0628308, 13.6798138]}}, {"type": "Feature", "properties": {"type": "delivery", "code": "227245", "orders": 12, "ward": "\u0e1e\u0e34\u0e21\u0e1e\u0e32", "district": "\u0e2d\u0e33\u0e40\u0e20\u0e2d\u0e1a\u0e32\u0e07\u0e1b\u0e30\u0e01\u0e07", "tpl": "VIDA CHACHOENGSAO", "driver": "Vida Driver 4", "address": "92/40 \u0e2b\u0e21\u0e39\u0e48\u0e17\u0e35\u0e484", "dist_center": 22.32, "nearest_dist": 6.13, "avg_dist": 29.0, "marginal_cost": 0.0, "cluster_strict": 0, "cluster_medium": 0, "outlier_strict": false, "outlier_medium": false, "is_boundary": false, "score": 25.3, "recommendation": "C\u00f3 th\u1ec3 c\u00e2n nh\u1eafc", "priority": 14}, "geometry": {"type": "Point", "coordinates": [100.941150496884, 13.5970430362007]}}, {"type": "Feature", "properties": {"type": "delivery", "code": "221168", "orders": 9, "ward": "\u0e17\u0e48\u0e32\u0e17\u0e2d\u0e07\u0e2b\u0e25\u0e32\u0e07", "district": "\u0e2d\u0e33\u0e40\u0e20\u0e2d\u0e1a\u0e32\u0e07\u0e04\u0e25\u0e49\u0e32", "tpl": "BUYMED_EXPRESS_CHILD", "driver": "bm.delivery.driver1", "address": "\u0e42\u0e23\u0e07\u0e1e\u0e22\u0e32\u0e1a\u0e32\u0e25\u0e2a\u0e31\u0e15\u0e27\u0e4c\u0e1a\u0e32\u0e07\u0e04\u0e25\u0e49\u0e32 19/20 \u0e2b\u0e21\u0e39\u0e48 1 \u0e16.\u0e1a\u0e32\u0e07\u0e04\u0e25\u0e49\u0e32-\u0e41\u0e1b\u0e25\u0e07\u0e22\u0e32\u0e27 24110", "dist_center": 9.4, "nearest_dist": 6.35, "avg_dist": 23.7, "marginal_cost": 6.55, "cluster_strict": 0, "cluster_medium": 0, "outlier_strict": false, "outlier_medium": false, "is_boundary": false, "score": 17.2, "recommendation": "Gi\u1eef l\u1ea1i", "priority": 21}, "geometry": {"type": "Point", "coordinates": [101.2100298, 13.7115177]}}, {"type": "Feature", "properties": {"type": "delivery", "code": "225256", "orders": 8, "ward": "\u0e2b\u0e19\u0e49\u0e32\u0e40\u0e21\u0e37\u0e2d\u0e07", "district": "\u0e2d\u0e33\u0e40\u0e20\u0e2d\u0e40\u0e21\u0e37\u0e2d\u0e07\u0e09\u0e30\u0e40\u0e0a\u0e34\u0e07\u0e40\u0e17\u0e23\u0e32", "tpl": "VIDA CHACHOENGSAO", "driver": "Vida Driver 4", "address": "62/8 \u0e16\u0e19\u0e19\u0e28\u0e23\u0e35\u0e42\u0e2a\u0e18\u0e23\u0e15\u0e31\u0e14\u0e43\u0e2b\u0e21\u0e48", "dist_center": 7.2, "nearest_dist": 0.27, "avg_dist": 21.61, "marginal_cost": 0.21, "cluster_strict": 0, "cluster_medium": 0, "outlier_strict": false, "outlier_medium": false, "is_boundary": false, "score": 2.6, "recommendation": "Gi\u1eef l\u1ea1i", "priority": 34}, "geometry": {"type": "Point", "coordinates": [101.0644314, 13.6779128]}}, {"type": "Feature", "properties": {"type": "delivery", "code": "234260", "orders": 8, "ward": "\u0e17\u0e48\u0e32\u0e02\u0e49\u0e32\u0e21", "district": "\u0e2d\u0e33\u0e40\u0e20\u0e2d\u0e1a\u0e32\u0e07\u0e1b\u0e30\u0e01\u0e07", "tpl": "VIDA CHACHOENGSAO", "driver": "Vida Driver 7", "address": "14/120", "dist_center": 23.56, "nearest_dist": 3.92, "avg_dist": 29.75, "marginal_cost": 6.5, "cluster_strict": 0, "cluster_medium": 0, "outlier_strict": false, "outlier_medium": false, "is_boundary": true, "score": 27.0, "recommendation": "C\u00f3 th\u1ec3 c\u00e2n nh\u1eafc", "priority": 13}, "geometry": {"type": "Point", "coordinates": [101.0246905, 13.4911143]}}]};
+        const centroid = [101.13106760047539, 13.676061353063174];
+        
+        // Point lookup for fly to
+        const pointLookup = {};
+        geojson.features.forEach(f => {
+            if (f.properties.type === 'delivery') {
+                pointLookup[f.properties.code] = f.geometry.coordinates;
+            }
+        });
+        
+        const map = new mapboxgl.Map({
+            container: 'map',
+            style: 'mapbox://styles/mapbox/dark-v11',
+            center: centroid,
+            zoom: 10,
+            pitch: 30
+        });
+        
+        map.addControl(new mapboxgl.NavigationControl());
+        
+        let heatmapVisible = false;
+        let hullVisible = false;
+        let clustersVisible = false;
+        let currentFilter = 'all';
+        
+        // Calculate convex hull points
+        const deliveryPoints = geojson.features.filter(f => f.properties.type === 'delivery');
+        const boundaryPoints = deliveryPoints.filter(f => f.properties.is_boundary);
+        const hullCoords = boundaryPoints.map(f => f.geometry.coordinates);
+        if (hullCoords.length > 2) {
+            hullCoords.push(hullCoords[0]); // Close the polygon
+        }
+        
+        map.on('load', () => {
+            // Source
+            map.addSource('points', { type: 'geojson', data: geojson });
+            
+            // Convex Hull polygon
+            if (hullCoords.length > 2) {
+                map.addSource('hull', {
+                    type: 'geojson',
+                    data: {
+                        type: 'Feature',
+                        geometry: { type: 'Polygon', coordinates: [hullCoords] }
+                    }
+                });
+                
+                map.addLayer({
+                    id: 'hull-fill',
+                    type: 'fill',
+                    source: 'hull',
+                    layout: { visibility: 'none' },
+                    paint: {
+                        'fill-color': '#9c88ff',
+                        'fill-opacity': 0.15
+                    }
+                });
+                
+                map.addLayer({
+                    id: 'hull-line',
+                    type: 'line',
+                    source: 'hull',
+                    layout: { visibility: 'none' },
+                    paint: {
+                        'line-color': '#9c88ff',
+                        'line-width': 2,
+                        'line-dasharray': [3, 2]
+                    }
+                });
+            }
+            
+            // Heatmap
+            map.addLayer({
+                id: 'heatmap',
+                type: 'heatmap',
+                source: 'points',
+                filter: ['==', ['get', 'type'], 'delivery'],
+                layout: { visibility: 'none' },
+                paint: {
+                    'heatmap-weight': ['interpolate', ['linear'], ['get', 'orders'], 0, 0, 500, 1],
+                    'heatmap-intensity': 1.5,
+                    'heatmap-color': [
+                        'interpolate', ['linear'], ['heatmap-density'],
+                        0, 'rgba(0,0,255,0)',
+                        0.2, '#00d9ff',
+                        0.4, '#00ff88',
+                        0.6, '#ffdd59',
+                        0.8, '#ffa502',
+                        1, '#ff4757'
+                    ],
+                    'heatmap-radius': 40,
+                    'heatmap-opacity': 0.8
+                }
+            });
+            
+            // Remove points
+            map.addLayer({
+                id: 'points-remove',
+                type: 'circle',
+                source: 'points',
+                filter: ['all', ['==', ['get', 'type'], 'delivery'], ['==', ['get', 'recommendation'], 'Nên loại bỏ']],
+                paint: {
+                    'circle-radius': ['interpolate', ['linear'], ['get', 'orders'], 0, 8, 500, 22],
+                    'circle-color': '#ff4757',
+                    'circle-stroke-color': '#fff',
+                    'circle-stroke-width': 2,
+                    'circle-opacity': 0.9
+                }
+            });
+            
+            // Review points
+            map.addLayer({
+                id: 'points-review',
+                type: 'circle',
+                source: 'points',
+                filter: ['all', ['==', ['get', 'type'], 'delivery'], ['==', ['get', 'recommendation'], 'Cần xem xét']],
+                paint: {
+                    'circle-radius': ['interpolate', ['linear'], ['get', 'orders'], 0, 8, 500, 22],
+                    'circle-color': '#ffa502',
+                    'circle-stroke-color': '#fff',
+                    'circle-stroke-width': 2,
+                    'circle-opacity': 0.9
+                }
+            });
+            
+            // Consider points
+            map.addLayer({
+                id: 'points-consider',
+                type: 'circle',
+                source: 'points',
+                filter: ['all', ['==', ['get', 'type'], 'delivery'], ['==', ['get', 'recommendation'], 'Có thể cân nhắc']],
+                paint: {
+                    'circle-radius': ['interpolate', ['linear'], ['get', 'orders'], 0, 8, 500, 22],
+                    'circle-color': '#ffdd59',
+                    'circle-stroke-color': '#fff',
+                    'circle-stroke-width': 2,
+                    'circle-opacity': 0.9
+                }
+            });
+            
+            // Keep points
+            map.addLayer({
+                id: 'points-keep',
+                type: 'circle',
+                source: 'points',
+                filter: ['all', ['==', ['get', 'type'], 'delivery'], ['==', ['get', 'recommendation'], 'Giữ lại']],
+                paint: {
+                    'circle-radius': ['interpolate', ['linear'], ['get', 'orders'], 0, 8, 500, 22],
+                    'circle-color': '#2ed573',
+                    'circle-stroke-color': '#fff',
+                    'circle-stroke-width': 2,
+                    'circle-opacity': 0.9
+                }
+            });
+            
+            // Centroid
+            map.addLayer({
+                id: 'centroid',
+                type: 'circle',
+                source: 'points',
+                filter: ['==', ['get', 'type'], 'centroid'],
+                paint: {
+                    'circle-radius': 12,
+                    'circle-color': '#00d9ff',
+                    'circle-stroke-color': '#fff',
+                    'circle-stroke-width': 3
+                }
+            });
+            
+            // Labels
+            map.addLayer({
+                id: 'labels',
+                type: 'symbol',
+                source: 'points',
+                filter: ['==', ['get', 'type'], 'delivery'],
+                layout: {
+                    'text-field': ['get', 'code'],
+                    'text-size': 9,
+                    'text-offset': [0, 1.8],
+                    'text-anchor': 'top'
+                },
+                paint: {
+                    'text-color': '#fff',
+                    'text-halo-color': '#000',
+                    'text-halo-width': 1
+                }
+            });
+            
+            // Cluster circles (for DBSCAN visualization)
+            map.addLayer({
+                id: 'cluster-circles',
+                type: 'circle',
+                source: 'points',
+                filter: ['all', ['==', ['get', 'type'], 'delivery'], ['==', ['get', 'outlier_strict'], true]],
+                layout: { visibility: 'none' },
+                paint: {
+                    'circle-radius': 25,
+                    'circle-color': 'transparent',
+                    'circle-stroke-color': '#ff4757',
+                    'circle-stroke-width': 3,
+                    'circle-stroke-opacity': 0.8
+                }
+            });
+            
+            // Click handlers
+            const layers = ['points-remove', 'points-review', 'points-consider', 'points-keep', 'centroid'];
+            
+            layers.forEach(layer => {
+                map.on('click', layer, (e) => {
+                    const p = e.features[0].properties;
+                    const coords = e.features[0].geometry.coordinates;
+                    
+                    let html = '';
+                    if (p.type === 'centroid') {
+                        html = `
+                            <div class="popup-header">
+                                <div class="popup-title">📍 Centroid (Tâm khu vực)</div>
+                            </div>
+                            <div class="popup-body">
+                                <p>Đây là trung tâm địa lý của 36 điểm giao hàng</p>
+                            </div>
+                        `;
+                    } else {
+                        const badgeClass = p.recommendation === 'Nên loại bỏ' ? 'badge-remove' :
+                                          p.recommendation === 'Cần xem xét' ? 'badge-review' :
+                                          p.recommendation === 'Có thể cân nhắc' ? 'badge-consider' : 'badge-keep';
+                        
+                        html = `
+                            <div class="popup-header">
+                                <div class="popup-title">📦 KH: ${p.code}</div>
+                                <div class="popup-subtitle">${p.ward} • ${p.district}</div>
+                            </div>
+                            <div class="popup-body">
+                                <div class="popup-row"><span class="popup-label">Đơn hàng</span><span class="popup-value">${p.orders}</span></div>
+                                <div class="popup-row"><span class="popup-label">3PL</span><span class="popup-value">${p.tpl}</span></div>
+                                <div class="popup-row"><span class="popup-label">Tài xế</span><span class="popup-value">${p.driver}</span></div>
+                                <div class="popup-row"><span class="popup-label">Khoảng cách đến tâm</span><span class="popup-value">${p.dist_center} km</span></div>
+                                <div class="popup-row"><span class="popup-label">Khoảng cách đến điểm gần nhất</span><span class="popup-value">${p.nearest_dist} km</span></div>
+                                <div class="popup-row"><span class="popup-label">TB khoảng cách</span><span class="popup-value">${p.avg_dist} km</span></div>
+                                <div class="popup-row"><span class="popup-label">Chi phí biên (Marginal Cost)</span><span class="popup-value">${p.marginal_cost} km</span></div>
+                                <div class="popup-row"><span class="popup-label">Outlier (eps=3km)</span><span class="popup-value">${p.outlier_strict ? '⚠️ CÓ' : '✅ Không'}</span></div>
+                                <div class="popup-row"><span class="popup-label">Nằm trên biên (Boundary)</span><span class="popup-value">${p.is_boundary ? '⚠️ CÓ' : '✅ Không'}</span></div>
+                                <div class="popup-row"><span class="popup-label">Điểm tổng hợp</span><span class="popup-value" style="font-weight:bold;color:#00d9ff;">${p.score}</span></div>
+                                <div style="text-align:center;">
+                                    <span class="popup-badge ${badgeClass}">${p.recommendation}</span>
+                                </div>
+                            </div>
+                        `;
+                    }
+                    
+                    new mapboxgl.Popup()
+                        .setLngLat(coords)
+                        .setHTML(html)
+                        .addTo(map);
+                });
+                
+                map.on('mouseenter', layer, () => { map.getCanvas().style.cursor = 'pointer'; });
+                map.on('mouseleave', layer, () => { map.getCanvas().style.cursor = ''; });
+            });
+        });
+        
+        function toggleLayer(type) {
+            document.querySelectorAll('.map-btn').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            const layers = ['points-remove', 'points-review', 'points-consider', 'points-keep'];
+            
+            if (type === 'all') {
+                layers.forEach(l => map.setLayoutProperty(l, 'visibility', 'visible'));
+            } else if (type === 'outliers') {
+                layers.forEach(l => {
+                    const vis = (l === 'points-remove' || l === 'points-review') ? 'visible' : 'none';
+                    map.setLayoutProperty(l, 'visibility', vis);
+                });
+            }
+        }
+        
+        function toggleHeatmap() {
+            heatmapVisible = !heatmapVisible;
+            map.setLayoutProperty('heatmap', 'visibility', heatmapVisible ? 'visible' : 'none');
+            event.target.classList.toggle('active', heatmapVisible);
+        }
+        
+        function toggleConvexHull() {
+            hullVisible = !hullVisible;
+            if (map.getLayer('hull-fill')) {
+                map.setLayoutProperty('hull-fill', 'visibility', hullVisible ? 'visible' : 'none');
+                map.setLayoutProperty('hull-line', 'visibility', hullVisible ? 'visible' : 'none');
+            }
+            event.target.classList.toggle('active', hullVisible);
+        }
+        
+        function toggleClusters() {
+            clustersVisible = !clustersVisible;
+            map.setLayoutProperty('cluster-circles', 'visibility', clustersVisible ? 'visible' : 'none');
+            event.target.classList.toggle('active', clustersVisible);
+        }
+        
+        function fitBounds() {
+            const bounds = new mapboxgl.LngLatBounds();
+            geojson.features.forEach(f => bounds.extend(f.geometry.coordinates));
+            map.fitBounds(bounds, { padding: 60 });
+        }
+        
+        function filterPoints(type) {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+            currentFilter = type;
+            
+            const layers = ['points-remove', 'points-review', 'points-consider', 'points-keep'];
+            const layerMap = {
+                'remove': 'points-remove',
+                'review': 'points-review',
+                'consider': 'points-consider',
+                'keep': 'points-keep'
+            };
+            
+            if (type === 'all') {
+                layers.forEach(l => map.setLayoutProperty(l, 'visibility', 'visible'));
+            } else {
+                layers.forEach(l => {
+                    map.setLayoutProperty(l, 'visibility', l === layerMap[type] ? 'visible' : 'none');
+                });
+            }
+        }
+        
+        function flyToPoint(code) {
+            const coords = pointLookup[code.toString()];
+            if (coords) {
+                map.flyTo({
+                    center: coords,
+                    zoom: 14,
+                    pitch: 45,
+                    duration: 1500
+                });
+            }
+        }
+    </script>
+</body>
+</html>

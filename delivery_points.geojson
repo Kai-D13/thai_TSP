@@ -1,0 +1,955 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "type": "centroid",
+        "name": "Tâm khu vực"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          101.13106760047539,
+          13.676061353063174
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "type": "delivery_point",
+        "customer_code": "200637",
+        "total_order": 428,
+        "address": "58/4-5 หมู่ 18",
+        "ward": "บางปะกง",
+        "district": "อำเภอบางปะกง",
+        "tpl": "VIDA CHILD",
+        "driver": "PT Driver 2",
+        "cluster": 0,
+        "is_outlier": false,
+        "distance_from_centroid": 24.45,
+        "marginal_cost_km": 2.0,
+        "optimization_score": 18.03,
+        "recommendation": "Giữ lại"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          100.9907902,
+          13.5035506
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "type": "delivery_point",
+        "customer_code": "200653",
+        "total_order": 368,
+        "address": "18/116 รหัสปณ. 24170",
+        "ward": "ดอนฉิมพลี",
+        "district": "อำเภอบางน้ำเปรี้ยว",
+        "tpl": "VIDA CHILD",
+        "driver": "Vida Driver 1",
+        "cluster": 0,
+        "is_outlier": false,
+        "distance_from_centroid": 37.07,
+        "marginal_cost_km": 29.0,
+        "optimization_score": 46.75,
+        "recommendation": "Cân nhắc"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          100.9632738,
+          13.9669481
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "type": "delivery_point",
+        "customer_code": "202038",
+        "total_order": 233,
+        "address": "910 หมู่ที่ 1 ถนนเทศบาล 8",
+        "ward": "พนมสารคาม",
+        "district": "อำเภอพนมสารคาม",
+        "tpl": "FLASH EXPRESS NORMAL(API)",
+        "driver": "ME Driver 1",
+        "cluster": 0,
+        "is_outlier": false,
+        "distance_from_centroid": 25.45,
+        "marginal_cost_km": 23.24,
+        "optimization_score": 33.48,
+        "recommendation": "Cân nhắc"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          101.355430609577,
+          13.7460035817755
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "type": "delivery_point",
+        "customer_code": "200389",
+        "total_order": 204,
+        "address": "1108/4 ถนนเทพคุณากร",
+        "ward": "หน้าเมือง",
+        "district": "อำเภอเมืองฉะเชิงเทรา",
+        "tpl": "VIDA CHILD",
+        "driver": "Vida Driver 5",
+        "cluster": 0,
+        "is_outlier": false,
+        "distance_from_centroid": 20.22,
+        "marginal_cost_km": 0.0,
+        "optimization_score": 13.27,
+        "recommendation": "Giữ lại"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          100.99528925093,
+          13.5509450411271
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "type": "delivery_point",
+        "customer_code": "200249",
+        "total_order": 177,
+        "address": "461-463 ถ.ศุขประยูร",
+        "ward": "หน้าเมือง",
+        "district": "อำเภอเมืองฉะเชิงเทรา",
+        "tpl": "VIDA CHILD",
+        "driver": "Vida Driver 4",
+        "cluster": 0,
+        "is_outlier": false,
+        "distance_from_centroid": 20.65,
+        "marginal_cost_km": 0.0,
+        "optimization_score": 13.62,
+        "recommendation": "Giữ lại"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          101.059949993543,
+          13.8484577179844
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "type": "delivery_point",
+        "customer_code": "200234",
+        "total_order": 176,
+        "address": "147 ถนนศุขประยูร",
+        "ward": "หน้าเมือง",
+        "district": "อำเภอเมืองฉะเชิงเทรา",
+        "tpl": "VIDA CHILD",
+        "driver": "Vida Driver 2",
+        "cluster": 0,
+        "is_outlier": false,
+        "distance_from_centroid": 15.92,
+        "marginal_cost_km": 0.0,
+        "optimization_score": 9.84,
+        "recommendation": "Giữ lại"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          101.260909568613,
+          13.6083152075525
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "type": "delivery_point",
+        "customer_code": "200554",
+        "total_order": 148,
+        "address": "เลขที่ 99/149  หมู่บ้านวิคทอเรีย การ์เด้น วิลล์ มอเตอร์เวย์ หมู่5 ต.ท่าสะอ้าน อ.บางปะกง จ.ฉะเชิงเทรา",
+        "ward": "ท่าสะอ้าน",
+        "district": "อำเภอบางปะกง",
+        "tpl": "VIDA CHILD",
+        "driver": "Vida Driver 2",
+        "cluster": 0,
+        "is_outlier": false,
+        "distance_from_centroid": 20.22,
+        "marginal_cost_km": 0.0,
+        "optimization_score": 13.27,
+        "recommendation": "Giữ lại"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          100.99528925093,
+          13.5509450411271
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "type": "delivery_point",
+        "customer_code": "200564",
+        "total_order": 144,
+        "address": "299 หมู่ที่5",
+        "ward": "โพรงอากาศ",
+        "district": "อำเภอบางน้ำเปรี้ยว",
+        "tpl": "PATTARA CHILD",
+        "driver": "Vida Driver 2",
+        "cluster": 0,
+        "is_outlier": false,
+        "distance_from_centroid": 20.65,
+        "marginal_cost_km": 0.0,
+        "optimization_score": 13.62,
+        "recommendation": "Giữ lại"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          101.059949993543,
+          13.8484577179844
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "type": "delivery_point",
+        "customer_code": "200699",
+        "total_order": 131,
+        "address": "**ทุกวันอังคาร จัดส่งหลัง 15.00** 202/32 ม.5",
+        "ward": "แปลงยาว",
+        "district": "อำเภอแปลงยาว",
+        "tpl": "DHL Service",
+        "driver": "ME Driver 1",
+        "cluster": 0,
+        "is_outlier": false,
+        "distance_from_centroid": 15.92,
+        "marginal_cost_km": 0.0,
+        "optimization_score": 9.84,
+        "recommendation": "Giữ lại"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          101.260909568613,
+          13.6083152075525
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "type": "delivery_point",
+        "customer_code": "202720",
+        "total_order": 111,
+        "address": "12/4 ถ.ประชาสรรค์ ต.หน้าเมือ อ.เมือง จ.ฉะเชิงเทรา 24000",
+        "ward": "หน้าเมือง",
+        "district": "อำเภอเมืองฉะเชิงเทรา",
+        "tpl": "VIDA CHILD",
+        "driver": "Vida Driver 3",
+        "cluster": 0,
+        "is_outlier": false,
+        "distance_from_centroid": 32.19,
+        "marginal_cost_km": 0.0,
+        "optimization_score": 22.84,
+        "recommendation": "Giữ lại"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          100.895779005002,
+          13.4986199969311
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "type": "delivery_point",
+        "customer_code": "201622",
+        "total_order": 94,
+        "address": "84/2 หมู่ 10",
+        "ward": "บางพระ",
+        "district": "อำเภอเมืองฉะเชิงเทรา",
+        "tpl": "VIDA CHILD",
+        "driver": "PT Driver 4",
+        "cluster": 0,
+        "is_outlier": false,
+        "distance_from_centroid": 20.41,
+        "marginal_cost_km": 0.0,
+        "optimization_score": 13.42,
+        "recommendation": "Giữ lại"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          101.059268879771,
+          13.8458329916765
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "type": "delivery_point",
+        "customer_code": "206144",
+        "total_order": 92,
+        "address": "110/4 หมู่ 9",
+        "ward": "หัวสำโรง",
+        "district": "อำเภอแปลงยาว",
+        "tpl": "IE EXPRESS CHILD",
+        "driver": "ME Driver 2",
+        "cluster": 0,
+        "is_outlier": false,
+        "distance_from_centroid": 20.13,
+        "marginal_cost_km": 0.28,
+        "optimization_score": 13.39,
+        "recommendation": "Giữ lại"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          101.306228100626,
+          13.6144815229594
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "type": "delivery_point",
+        "customer_code": "224520",
+        "total_order": 90,
+        "address": "89/5 หมู่ที่ 11",
+        "ward": "บางปะกง",
+        "district": "อำเภอบางปะกง",
+        "tpl": "VIDA CHACHOENGSAO",
+        "driver": "Vida Driver 7",
+        "cluster": 0,
+        "is_outlier": false,
+        "distance_from_centroid": 24.45,
+        "marginal_cost_km": 0.0,
+        "optimization_score": 16.66,
+        "recommendation": "Giữ lại"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          101.304845652784,
+          13.8169987623521
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "type": "delivery_point",
+        "customer_code": "200560",
+        "total_order": 90,
+        "address": "28/76 ถนนศรีโสธรตัดใหม่",
+        "ward": "หน้าเมือง",
+        "district": "อำเภอเมืองฉะเชิงเทรา",
+        "tpl": "VIDA CHILD",
+        "driver": "PT Driver 2",
+        "cluster": 0,
+        "is_outlier": false,
+        "distance_from_centroid": 41.14,
+        "marginal_cost_km": 0.0,
+        "optimization_score": 30.0,
+        "recommendation": "Cân nhắc"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          101.502058086535,
+          13.7598061850918
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "type": "delivery_point",
+        "customer_code": "212986",
+        "total_order": 78,
+        "address": "139/17 ม.5 ต.แปลงยาว อ.แปลงยาว จ.ฉะเชิงเทรา 24190",
+        "ward": "แปลงยาว",
+        "district": "อำเภอแปลงยาว",
+        "tpl": "IE EXPRESS CHILD",
+        "driver": "ME Driver 1",
+        "cluster": 0,
+        "is_outlier": false,
+        "distance_from_centroid": 15.61,
+        "marginal_cost_km": 2.0,
+        "optimization_score": 10.96,
+        "recommendation": "Giữ lại"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          101.249923171193,
+          13.5962954874204
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "type": "delivery_point",
+        "customer_code": "201624",
+        "total_order": 71,
+        "address": "26/3 หมู่13",
+        "ward": "บางเตย",
+        "district": "อำเภอเมืองฉะเชิงเทรา",
+        "tpl": "VIDA CHILD",
+        "driver": "Vida Driver 4",
+        "cluster": 0,
+        "is_outlier": false,
+        "distance_from_centroid": 22.32,
+        "marginal_cost_km": 0.0,
+        "optimization_score": 14.95,
+        "recommendation": "Giữ lại"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          100.941150496884,
+          13.5970430362007
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "type": "delivery_point",
+        "customer_code": "211665",
+        "total_order": 62,
+        "address": "92/5 ถ.มหาจักรพรรดิ์ ต.หน้าเมือง อ.เมือง จ.ฉะเชิงเทรา 24000",
+        "ward": "หน้าเมือง",
+        "district": "อำเภอเมืองฉะเชิงเทรา",
+        "tpl": "VIDA CHILD",
+        "driver": "Vida Driver 2",
+        "cluster": 0,
+        "is_outlier": false,
+        "distance_from_centroid": 7.19,
+        "marginal_cost_km": 0.41,
+        "optimization_score": 3.13,
+        "recommendation": "Giữ lại"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          101.0670182,
+          13.6935078
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "type": "delivery_point",
+        "customer_code": "232421",
+        "total_order": 60,
+        "address": "97 ม.10",
+        "ward": "บางปะกง",
+        "district": "อำเภอบางปะกง",
+        "tpl": "VIDA CHACHOENGSAO",
+        "driver": "PT Driver 2",
+        "cluster": 0,
+        "is_outlier": false,
+        "distance_from_centroid": 24.76,
+        "marginal_cost_km": 1.09,
+        "optimization_score": 17.66,
+        "recommendation": "Giữ lại"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          100.985664,
+          13.5039353
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "type": "delivery_point",
+        "customer_code": "201571",
+        "total_order": 59,
+        "address": "113/3 หมู่ 7",
+        "ward": "หนองแหน",
+        "district": "อำเภอพนมสารคาม",
+        "tpl": "DHL Service",
+        "driver": "PT Driver 2",
+        "cluster": 0,
+        "is_outlier": false,
+        "distance_from_centroid": 25.37,
+        "marginal_cost_km": 2.91,
+        "optimization_score": 29.4,
+        "recommendation": "Giữ lại"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          101.363201022995,
+          13.6419506413783
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "type": "delivery_point",
+        "customer_code": "223917",
+        "total_order": 56,
+        "address": "1059/1 ถนน เทพคุณากร",
+        "ward": "หน้าเมือง",
+        "district": "อำเภอเมืองฉะเชิงเทรา",
+        "tpl": "BUYMED_EXPRESS_CHILD",
+        "driver": "rider.charern.f",
+        "cluster": 0,
+        "is_outlier": false,
+        "distance_from_centroid": 8.18,
+        "marginal_cost_km": 0.0,
+        "optimization_score": 3.65,
+        "recommendation": "Giữ lại"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          101.0556876,
+          13.6691145
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "type": "delivery_point",
+        "customer_code": "215535",
+        "total_order": 42,
+        "address": "37/2 ม.2",
+        "ward": "สองคลอง",
+        "district": "อำเภอบางปะกง",
+        "tpl": "IE EXPRESS CHILD",
+        "driver": "Vida Driver 7",
+        "cluster": 0,
+        "is_outlier": false,
+        "distance_from_centroid": 32.19,
+        "marginal_cost_km": 0.0,
+        "optimization_score": 22.84,
+        "recommendation": "Giữ lại"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          100.895779005002,
+          13.4986199969311
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "type": "delivery_point",
+        "customer_code": "218961",
+        "total_order": 41,
+        "address": "55/1 ม.8",
+        "ward": "บางน้ำเปรี้ยว",
+        "district": "อำเภอบางน้ำเปรี้ยว",
+        "tpl": "VIDA CHILD",
+        "driver": "Vida Driver 1",
+        "cluster": 0,
+        "is_outlier": false,
+        "distance_from_centroid": 20.41,
+        "marginal_cost_km": 0.0,
+        "optimization_score": 13.42,
+        "recommendation": "Giữ lại"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          101.059268879771,
+          13.8458329916765
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "type": "delivery_point",
+        "customer_code": "213282",
+        "total_order": 40,
+        "address": "30/4 ม.3 ต.หอมศีล อ.บางปะกง จะฉะเชิงเทรา 24180",
+        "ward": "หอมศีล",
+        "district": "อำเภอบางปะกง",
+        "tpl": "VIDA CHILD",
+        "driver": "Vida Driver 7",
+        "cluster": 0,
+        "is_outlier": false,
+        "distance_from_centroid": 27.75,
+        "marginal_cost_km": 0.25,
+        "optimization_score": 19.46,
+        "recommendation": "Giữ lại"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          100.9081021,
+          13.5522442
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "type": "delivery_point",
+        "customer_code": "211189",
+        "total_order": 32,
+        "address": "337 ม.2",
+        "ward": "เขาหินซ้อน",
+        "district": "อำเภอพนมสารคาม",
+        "tpl": "FLASH EXPRESS NORMAL(API)",
+        "driver": "PT Driver 5",
+        "cluster": 0,
+        "is_outlier": false,
+        "distance_from_centroid": 41.03,
+        "marginal_cost_km": 0.01,
+        "optimization_score": 39.92,
+        "recommendation": "Cân nhắc"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          101.500784043338,
+          13.7606935606559
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "type": "delivery_point",
+        "customer_code": "213702",
+        "total_order": 28,
+        "address": "81/7 ม.8",
+        "ward": "บางน้ำเปรี้ยว",
+        "district": "อำเภอบางน้ำเปรี้ยว",
+        "tpl": "VIDA CHILD",
+        "driver": "Vida Driver 1",
+        "cluster": 0,
+        "is_outlier": false,
+        "distance_from_centroid": 24.49,
+        "marginal_cost_km": 6.52,
+        "optimization_score": 21.19,
+        "recommendation": "Giữ lại"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          100.9763292,
+          13.8370855
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "type": "delivery_point",
+        "customer_code": "220683",
+        "total_order": 28,
+        "address": "ร้านยาบ้านเภสัช 152/314 ถ.ริมคลองท่าไข่",
+        "ward": "หน้าเมือง",
+        "district": "อำเภอเมืองฉะเชิงเทรา",
+        "tpl": "VIDA CHILD",
+        "driver": "Vida Driver 5",
+        "cluster": 0,
+        "is_outlier": false,
+        "distance_from_centroid": 5.58,
+        "marginal_cost_km": 0.21,
+        "optimization_score": 1.72,
+        "recommendation": "Giữ lại"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          101.0844054,
+          13.6976371
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "type": "delivery_point",
+        "customer_code": "220488",
+        "total_order": 24,
+        "address": "กิ่งกาญจน์เภสัช *** ส่งของได้ตั้งแต่ 10.00 น.",
+        "ward": "หน้าเมือง",
+        "district": "อำเภอเมืองฉะเชิงเทรา",
+        "tpl": "VIDA CHILD",
+        "driver": "Vida Driver 6",
+        "cluster": 0,
+        "is_outlier": false,
+        "distance_from_centroid": 7.29,
+        "marginal_cost_km": 0.0,
+        "optimization_score": 2.93,
+        "recommendation": "Giữ lại"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          101.0640059,
+          13.6829578
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "type": "delivery_point",
+        "customer_code": "215812",
+        "total_order": 22,
+        "address": "รพ.ราชสาส์น 114 ม.1",
+        "ward": "ดงน้อย",
+        "district": "อำเภอราชสาส์น",
+        "tpl": "DHL Service",
+        "driver": "N/A",
+        "cluster": 0,
+        "is_outlier": false,
+        "distance_from_centroid": 24.45,
+        "marginal_cost_km": 0.0,
+        "optimization_score": 16.66,
+        "recommendation": "Giữ lại"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          101.304845652784,
+          13.8169987623521
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "type": "delivery_point",
+        "customer_code": "230016",
+        "total_order": 18,
+        "address": "868 ม.2",
+        "ward": "เขาหินซ้อน",
+        "district": "อำเภอพนมสารคาม",
+        "tpl": "DHL Service",
+        "driver": "N/A",
+        "cluster": 0,
+        "is_outlier": false,
+        "distance_from_centroid": 41.14,
+        "marginal_cost_km": 0.0,
+        "optimization_score": 30.0,
+        "recommendation": "Cân nhắc"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          101.502058086535,
+          13.7598061850918
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "type": "delivery_point",
+        "customer_code": "201744",
+        "total_order": 16,
+        "address": "11/2 หมู่ 4 ต.บางสวน อ.บางคล้า",
+        "ward": "บางสวน",
+        "district": "อำเภอบางคล้า",
+        "tpl": "VIDA CHILD",
+        "driver": "Vida Driver 2",
+        "cluster": 0,
+        "is_outlier": false,
+        "distance_from_centroid": 3.62,
+        "marginal_cost_km": 1.7,
+        "optimization_score": 1.18,
+        "recommendation": "Giữ lại"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          101.164567,
+          13.6752847
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "type": "delivery_point",
+        "customer_code": "203895",
+        "total_order": 15,
+        "address": "คลินิกรักษาสัตว์บำรุงสุข",
+        "ward": "แปลงยาว",
+        "district": "อำเภอแปลงยาว",
+        "tpl": "IE EXPRESS CHILD",
+        "driver": "N/A",
+        "cluster": 0,
+        "is_outlier": false,
+        "distance_from_centroid": 19.3,
+        "marginal_cost_km": 1.6,
+        "optimization_score": 23.64,
+        "recommendation": "Giữ lại"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          101.282538901261,
+          13.5841218382524
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "type": "delivery_point",
+        "customer_code": "205775",
+        "total_order": 12,
+        "address": "12/14 หมู่บ้านกิตยาแลนด์ ถนน ประชาสรรค์",
+        "ward": "หน้าเมือง",
+        "district": "อำเภอเมืองฉะเชิงเทรา",
+        "tpl": "VIDA CHACHOENGSAO",
+        "driver": "PT Driver 1",
+        "cluster": 0,
+        "is_outlier": false,
+        "distance_from_centroid": 7.38,
+        "marginal_cost_km": 0.08,
+        "optimization_score": 3.07,
+        "recommendation": "Giữ lại"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          101.0628308,
+          13.6798138
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "type": "delivery_point",
+        "customer_code": "227245",
+        "total_order": 12,
+        "address": "92/40 หมู่ที่4",
+        "ward": "พิมพา",
+        "district": "อำเภอบางปะกง",
+        "tpl": "VIDA CHACHOENGSAO",
+        "driver": "Vida Driver 4",
+        "cluster": 0,
+        "is_outlier": false,
+        "distance_from_centroid": 22.32,
+        "marginal_cost_km": 0.0,
+        "optimization_score": 14.95,
+        "recommendation": "Giữ lại"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          100.941150496884,
+          13.5970430362007
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "type": "delivery_point",
+        "customer_code": "221168",
+        "total_order": 9,
+        "address": "โรงพยาบาลสัตว์บางคล้า 19/20 หมู่ 1 ถ.บางคล้า-แปลงยาว 24110",
+        "ward": "ท่าทองหลาง",
+        "district": "อำเภอบางคล้า",
+        "tpl": "BUYMED_EXPRESS_CHILD",
+        "driver": "bm.delivery.driver1",
+        "cluster": 0,
+        "is_outlier": false,
+        "distance_from_centroid": 9.4,
+        "marginal_cost_km": 6.55,
+        "optimization_score": 9.14,
+        "recommendation": "Giữ lại"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          101.2100298,
+          13.7115177
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "type": "delivery_point",
+        "customer_code": "225256",
+        "total_order": 8,
+        "address": "62/8 ถนนศรีโสธรตัดใหม่",
+        "ward": "หน้าเมือง",
+        "district": "อำเภอเมืองฉะเชิงเทรา",
+        "tpl": "VIDA CHACHOENGSAO",
+        "driver": "Vida Driver 4",
+        "cluster": 0,
+        "is_outlier": false,
+        "distance_from_centroid": 7.2,
+        "marginal_cost_km": 0.21,
+        "optimization_score": 3.01,
+        "recommendation": "Giữ lại"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          101.0644314,
+          13.6779128
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "type": "delivery_point",
+        "customer_code": "234260",
+        "total_order": 8,
+        "address": "14/120",
+        "ward": "ท่าข้าม",
+        "district": "อำเภอบางปะกง",
+        "tpl": "VIDA CHACHOENGSAO",
+        "driver": "Vida Driver 7",
+        "cluster": 0,
+        "is_outlier": false,
+        "distance_from_centroid": 23.56,
+        "marginal_cost_km": 6.5,
+        "optimization_score": 30.42,
+        "recommendation": "Cân nhắc"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          101.0246905,
+          13.4911143
+        ]
+      }
+    }
+  ]
+}

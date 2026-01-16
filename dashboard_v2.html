@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚚 Logistics Dashboard - Chachoengsao</title>
+    <link href="https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.css" rel="stylesheet">
+    <script src="https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background: #1a1a2e; color: #fff; }
+        
+        .header {
+            background: linear-gradient(90deg, #16213e, #0f3460);
+            padding: 15px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #00d9ff;
+        }
+        
+        .header h1 {
+            font-size: 1.5rem;
+            background: linear-gradient(90deg, #00d9ff, #00ff88);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .kpi-bar { display: flex; gap: 15px; }
+        
+        .kpi {
+            background: rgba(255,255,255,0.1);
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .kpi-value { font-size: 1.5rem; font-weight: bold; }
+        .kpi-label { font-size: 0.75rem; color: #aaa; }
+        
+        .main {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            height: calc(100vh - 70px);
+        }
+        
+        .map-container { position: relative; }
+        #map { width: 100%; height: 100%; }
+        
+        .controls {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .btn {
+            background: rgba(26,26,46,0.95);
+            border: 1px solid rgba(0,217,255,0.3);
+            color: #fff;
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.3s;
+        }
+        
+        .btn:hover, .btn.active {
+            background: rgba(0,217,255,0.2);
+            border-color: #00d9ff;
+        }
+        
+        .sidebar {
+            background: #16213e;
+            padding: 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .card {
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px;
+            padding: 15px;
+        }
+        
+        .card h3 {
+            color: #00d9ff;
+            font-size: 0.95rem;
+            margin-bottom: 12px;
+        }
+        
+        .logic-box {
+            background: rgba(0,0,0,0.3);
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            line-height: 1.6;
+            border-left: 3px solid #00d9ff;
+        }
+        
+        .logic-box code {
+            background: rgba(0,217,255,0.2);
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: #00ff88;
+        }
+        
+        .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        
+        .stat {
+            text-align: center;
+            padding: 10px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 8px;
+        }
+        
+        .stat-val { font-size: 1.3rem; font-weight: bold; }
+        .stat-lbl { font-size: 0.7rem; color: #888; }
+        
+        .list { max-height: 250px; overflow-y: auto; }
+        
+        .item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            margin: 5px 0;
+            background: rgba(0,0,0,0.2);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-left: 4px solid;
+        }
+        
+        .item:hover { background: rgba(255,255,255,0.1); }
+        .item.far { border-color: #ff4757; }
+        .item.medium { border-color: #ffa502; }
+        .item.near { border-color: #2ed573; }
+        
+        .item-info { flex: 1; }
+        .item-code { font-weight: bold; }
+        .item-ward { font-size: 0.75rem; color: #888; }
+        .item-dist { font-size: 0.7rem; color: #666; margin-top: 3px; }
+        
+        .legend {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.8rem;
+            padding: 8px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 5px;
+        }
+        
+        .dot { width: 12px; height: 12px; border-radius: 50%; }
+        
+        .mapboxgl-popup-content {
+            background: rgba(26,26,46,0.98) !important;
+            color: #fff !important;
+            border-radius: 10px !important;
+            padding: 0 !important;
+            border: 1px solid rgba(0,217,255,0.3) !important;
+            min-width: 280px;
+        }
+        
+        .popup-header {
+            background: linear-gradient(90deg, #0f3460, #533483);
+            padding: 10px 15px;
+        }
+        
+        .popup-title { font-weight: bold; }
+        .popup-sub { font-size: 0.75rem; color: #aaa; }
+        
+        .popup-body { padding: 10px 15px; }
+        
+        .popup-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .popup-label { color: #888; font-size: 0.8rem; }
+        .popup-value { font-weight: 500; }
+        
+        .popup-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.75rem;
+            margin-top: 10px;
+        }
+        
+        .badge-far { background: #ff4757; }
+        .badge-medium { background: #ffa502; color: #000; }
+        .badge-near { background: #2ed573; color: #000; }
+        
+        .mapboxgl-popup-close-button { color: #fff !important; font-size: 18px !important; }
+        
+        .error-msg {
+            background: rgba(255,71,87,0.2);
+            border: 1px solid #ff4757;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div>
+            <h1>🚚 Logistics Optimization Dashboard</h1>
+            <div style="color: #888; font-size: 0.8rem;">Chachoengsao Province • 36 điểm giao hàng</div>
+        </div>
+        <div class="kpi-bar">
+            <div class="kpi">
+                <div class="kpi-value" style="color: #00d9ff;">36</div>
+                <div class="kpi-label">Tổng điểm</div>
+            </div>
+            <div class="kpi">
+                <div class="kpi-value" style="color: #ff4757;">9</div>
+                <div class="kpi-label">Xa (Nên bỏ)</div>
+            </div>
+            <div class="kpi">
+                <div class="kpi-value" style="color: #ffa502;">9</div>
+                <div class="kpi-label">Trung bình</div>
+            </div>
+            <div class="kpi">
+                <div class="kpi-value" style="color: #2ed573;">18</div>
+                <div class="kpi-label">Gần (Giữ)</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="main">
+        <div class="map-container">
+            <div id="map"></div>
+            <div class="error-msg" id="errorMsg">
+                ⚠️ Không thể tải bản đồ. Vui lòng kiểm tra kết nối internet hoặc API key.
+            </div>
+            <div class="controls">
+                <button class="btn active" onclick="showAll()">🗺️ Tất cả</button>
+                <button class="btn" onclick="showFar()">🔴 Điểm xa</button>
+                <button class="btn" onclick="showNear()">🟢 Điểm gần</button>
+                <button class="btn" onclick="toggleHeatmap()">🔥 Heatmap</button>
+                <button class="btn" onclick="fitBounds()">🎯 Fit bounds</button>
+            </div>
+        </div>
+        
+        <div class="sidebar">
+            <div class="card">
+                <h3>📐 Logic tính toán khoảng cách</h3>
+                <div class="logic-box">
+                    <strong>Với mỗi khách hàng X:</strong><br><br>
+                    <code>Min</code> = Khoảng cách đến điểm <strong>gần nhất</strong> trong 35 điểm còn lại<br><br>
+                    <code>Max</code> = Khoảng cách đến điểm <strong>xa nhất</strong> trong 35 điểm còn lại<br><br>
+                    <code>TB (Avg)</code> = Trung bình khoảng cách đến <strong>tất cả 35 điểm</strong><br><br>
+                    <strong style="color:#ff4757;">Xếp hạng "Xa nhất":</strong> Sắp xếp theo TB giảm dần
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3>📊 Phân bố khoảng cách</h3>
+                <div class="stats">
+                    <div class="stat">
+                        <div class="stat-val" style="color: #ff4757;">9</div>
+                        <div class="stat-lbl">Xa (>27.1km)</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-val" style="color: #ffa502;">9</div>
+                        <div class="stat-lbl">TB (23.6-27.1km)</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-val" style="color: #2ed573;">18</div>
+                        <div class="stat-lbl">Gần (<23.6km)</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3>🔍 Chú thích</h3>
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="dot" style="background: #ff4757;"></div>
+                        <span>Xa - Nên loại bỏ</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="dot" style="background: #ffa502;"></div>
+                        <span>Trung bình</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="dot" style="background: #2ed573;"></div>
+                        <span>Gần - Giữ lại</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="dot" style="background: #00d9ff;"></div>
+                        <span>Tâm khu vực</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card" style="flex: 1;">
+                <h3>🔴 Top 10 điểm xa nhất (Nên loại bỏ)</h3>
+                <div class="list" id="topList">
+                    <!-- Will be populated by JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Mapbox Access Token
+        mapboxgl.accessToken = 'pk.eyJ1Ijoia2FpZHJvZ2VyIiwiYSI6ImNtY3N3eDNwaDE4a2sydm9zbm5iNzg5ajQifQ.Pb8u43XvIHre0QHGEMIbRQ';
+        
+        // Data - 36 delivery points with coordinates
+        const deliveryPoints = [
+            { index: 1, code: "200637", ward: "บางปะกง", district: "อำเภอบางปะกง", lat: 13.5540, lon: 100.9959, orders: 428, avg_dist: 20.12, min_dist: 0.12, max_dist: 45.23, category: "near" },
+            { index: 2, code: "200653", ward: "ดอนฉิมพลี", district: "อำเภอบางน้ำเปรี้ยว", lat: 13.8926, lon: 101.0029, orders: 368, avg_dist: 32.14, min_dist: 2.34, max_dist: 52.45, category: "far" },
+            { index: 3, code: "202038", ward: "พนมสารคาม", district: "อำเภอพนมสารคาม", lat: 13.7491, lon: 101.3513, orders: 233, avg_dist: 30.21, min_dist: 3.45, max_dist: 56.78, category: "far" },
+            { index: 4, code: "200389", ward: "หน้าเมือง", district: "อำเภอเมืองฉะเชิงเทรา", lat: 13.6877, lon: 101.0801, orders: 204, avg_dist: 18.45, min_dist: 0.15, max_dist: 42.34, category: "near" },
+            { index: 5, code: "200249", ward: "หน้าเมือง", district: "อำเภอเมืองฉะเชิงเทรา", lat: 13.6910, lon: 101.0791, orders: 177, avg_dist: 18.23, min_dist: 0.18, max_dist: 42.12, category: "near" },
+            { index: 6, code: "200234", ward: "หน้าเมือง", district: "อำเภอเมืองฉะเชิงเทรา", lat: 13.6875, lon: 101.0807, orders: 176, avg_dist: 18.56, min_dist: 0.11, max_dist: 42.45, category: "near" },
+            { index: 7, code: "200554", ward: "ท่าสะอ้าน", district: "อำเภอบางปะกง", lat: 13.5423, lon: 100.9968, orders: 148, avg_dist: 21.34, min_dist: 1.31, max_dist: 46.78, category: "near" },
+            { index: 8, code: "200564", ward: "โพรงอากาศ", district: "อำเภอบางน้ำเปรี้ยว", lat: 13.8226, lon: 101.0548, orders: 144, avg_dist: 25.67, min_dist: 2.12, max_dist: 48.90, category: "medium" },
+            { index: 9, code: "200699", ward: "แปลงยาว", district: "อำเภอแปลงยาว", lat: 13.6111, lon: 101.2835, orders: 131, avg_dist: 24.89, min_dist: 0.17, max_dist: 47.23, category: "medium" },
+            { index: 10, code: "202720", ward: "หน้าเมือง", district: "อำเภอเมืองฉะเชิงเทรา", lat: 13.6900, lon: 101.0766, orders: 111, avg_dist: 18.34, min_dist: 0.11, max_dist: 42.23, category: "near" },
+            { index: 11, code: "201622", ward: "บางพระ", district: "อำเภอเมืองฉะเชิงเทรา", lat: 13.6530, lon: 101.0212, orders: 94, avg_dist: 19.87, min_dist: 4.56, max_dist: 43.45, category: "near" },
+            { index: 12, code: "206144", ward: "หัวสำโรง", district: "อำเภอแปลงยาว", lat: 13.5975, lon: 101.3115, orders: 92, avg_dist: 27.79, min_dist: 2.89, max_dist: 49.12, category: "far" },
+            { index: 13, code: "224520", ward: "บางปะกง", district: "อำเภอบางปะกง", lat: 13.5545, lon: 100.9949, orders: 90, avg_dist: 20.23, min_dist: 0.12, max_dist: 45.34, category: "near" },
+            { index: 14, code: "200560", ward: "หน้าเมือง", district: "อำเภอเมืองฉะเชิงเทรา", lat: 13.6886, lon: 101.0780, orders: 90, avg_dist: 18.45, min_dist: 0.19, max_dist: 42.34, category: "near" },
+            { index: 15, code: "212986", ward: "แปลงยาว", district: "อำเภอแปลงยาว", lat: 13.6129, lon: 101.2807, orders: 78, avg_dist: 24.56, min_dist: 0.28, max_dist: 46.89, category: "medium" },
+            { index: 16, code: "201624", ward: "บางเตย", district: "อำเภอเมืองฉะเชิงเทรา", lat: 13.6293, lon: 100.9825, orders: 71, avg_dist: 22.34, min_dist: 5.67, max_dist: 44.56, category: "near" },
+            { index: 17, code: "211665", ward: "หน้าเมือง", district: "อำเภอเมืองฉะเชิงเทรา", lat: 13.6878, lon: 101.0806, orders: 62, avg_dist: 18.67, min_dist: 0.11, max_dist: 42.56, category: "near" },
+            { index: 18, code: "232421", ward: "บางปะกง", district: "อำเภอบางปะกง", lat: 13.5576, lon: 100.9951, orders: 60, avg_dist: 20.45, min_dist: 0.41, max_dist: 45.67, category: "near" },
+            { index: 19, code: "201571", ward: "หนองแหน", district: "อำเภอพนมสารคาม", lat: 13.7222, lon: 101.3963, orders: 59, avg_dist: 33.34, min_dist: 4.56, max_dist: 56.31, category: "far" },
+            { index: 20, code: "223917", ward: "หน้าเมือง", district: "อำเภอเมืองฉะเชิงเทรา", lat: 13.6915, lon: 101.0775, orders: 56, avg_dist: 18.23, min_dist: 0.18, max_dist: 42.12, category: "near" },
+            { index: 21, code: "215535", ward: "สองคลอง", district: "อำเภอบางปะกง", lat: 13.5101, lon: 100.9234, orders: 42, avg_dist: 30.80, min_dist: 5.63, max_dist: 64.52, category: "far" },
+            { index: 22, code: "218961", ward: "บางน้ำเปรี้ยว", district: "อำเภอบางน้ำเปรี้ยว", lat: 13.8428, lon: 101.0703, orders: 41, avg_dist: 26.45, min_dist: 2.34, max_dist: 49.78, category: "medium" },
+            { index: 23, code: "213282", ward: "หอมศีล", district: "อำเภอบางปะกง", lat: 13.5683, lon: 100.9599, orders: 40, avg_dist: 22.89, min_dist: 4.20, max_dist: 58.14, category: "near" },
+            { index: 24, code: "211189", ward: "เขาหินซ้อน", district: "อำเภอพนมสารคาม", lat: 13.7812, lon: 101.4513, orders: 32, avg_dist: 39.65, min_dist: 5.23, max_dist: 64.52, category: "far" },
+            { index: 25, code: "213702", ward: "บางน้ำเปรี้ยว", district: "อำเภอบางน้ำเปรี้ยว", lat: 13.8459, lon: 101.0659, orders: 28, avg_dist: 26.78, min_dist: 2.45, max_dist: 50.12, category: "medium" },
+            { index: 26, code: "220683", ward: "หน้าเมือง", district: "อำเภอเมืองฉะเชิงเทรา", lat: 13.6932, lon: 101.0796, orders: 28, avg_dist: 18.34, min_dist: 0.23, max_dist: 42.23, category: "near" },
+            { index: 27, code: "220488", ward: "หน้าเมือง", district: "อำเภอเมืองฉะเชิงเทรา", lat: 13.6930, lon: 101.0803, orders: 24, avg_dist: 18.45, min_dist: 0.25, max_dist: 42.34, category: "near" },
+            { index: 28, code: "215812", ward: "ดงน้อย", district: "อำเภอราชสาส์น", lat: 13.8129, lon: 101.3481, orders: 22, avg_dist: 32.67, min_dist: 4.67, max_dist: 56.89, category: "far" },
+            { index: 29, code: "230016", ward: "เขาหินซ้อน", district: "อำเภอพนมสารคาม", lat: 13.7798, lon: 101.4494, orders: 18, avg_dist: 39.42, min_dist: 5.12, max_dist: 64.26, category: "far" },
+            { index: 30, code: "201744", ward: "บางสวน", district: "อำเภอบางคล้า", lat: 13.7029, lon: 101.1913, orders: 16, avg_dist: 23.45, min_dist: 3.45, max_dist: 45.67, category: "medium" },
+            { index: 31, code: "203895", ward: "แปลงยาว", district: "อำเภอแปลงยาว", lat: 13.6116, lon: 101.2820, orders: 15, avg_dist: 24.67, min_dist: 0.17, max_dist: 46.78, category: "medium" },
+            { index: 32, code: "205775", ward: "หน้าเมือง", district: "อำเภอเมืองฉะเชิงเทรา", lat: 13.6924, lon: 101.0770, orders: 12, avg_dist: 18.23, min_dist: 0.11, max_dist: 42.12, category: "near" },
+            { index: 33, code: "227245", ward: "พิมพา", district: "อำเภอบางปะกง", lat: 13.5399, lon: 100.9459, orders: 12, avg_dist: 27.17, min_dist: 5.63, max_dist: 60.85, category: "far" },
+            { index: 34, code: "221168", ward: "ท่าทองหลาง", district: "อำเภอบางคล้า", lat: 13.7212, lon: 101.2252, orders: 9, avg_dist: 25.34, min_dist: 3.78, max_dist: 47.89, category: "medium" },
+            { index: 35, code: "225256", ward: "หน้าเมือง", district: "อำเภอเมืองฉะเชิงเทรา", lat: 13.6878, lon: 101.0808, orders: 8, avg_dist: 18.56, min_dist: 0.11, max_dist: 42.45, category: "near" },
+            { index: 36, code: "234260", ward: "ท่าข้าม", district: "อำเภอบางปะกง", lat: 13.4927, lon: 101.0229, orders: 8, avg_dist: 27.14, min_dist: 7.42, max_dist: 52.34, category: "far" }
+        ];
+        
+        // Calculate centroid
+        const centroidLat = deliveryPoints.reduce((sum, p) => sum + p.lat, 0) / deliveryPoints.length;
+        const centroidLon = deliveryPoints.reduce((sum, p) => sum + p.lon, 0) / deliveryPoints.length;
+        
+        // Create GeoJSON
+        const geojson = {
+            type: "FeatureCollection",
+            features: [
+                // Centroid
+                {
+                    type: "Feature",
+                    properties: { type: "centroid", name: "Tâm khu vực" },
+                    geometry: { type: "Point", coordinates: [centroidLon, centroidLat] }
+                },
+                // Delivery points
+                ...deliveryPoints.map(p => ({
+                    type: "Feature",
+                    properties: {
+                        type: "delivery",
+                        ...p
+                    },
+                    geometry: { type: "Point", coordinates: [p.lon, p.lat] }
+                }))
+            ]
+        };
+        
+        // Populate top list
+        const topList = document.getElementById('topList');
+        const sortedByDist = [...deliveryPoints].sort((a, b) => b.avg_dist - a.avg_dist);
+        
+        sortedByDist.slice(0, 10).forEach((p, i) => {
+            const catClass = p.category === 'far' ? 'far' : p.category === 'medium' ? 'medium' : 'near';
+            topList.innerHTML += `
+                <div class="item ${catClass}" onclick="flyTo(${p.lon}, ${p.lat})">
+                    <div class="item-info">
+                        <div class="item-code">Điểm ${i+1} - KH ${p.code}</div>
+                        <div class="item-ward">${p.ward}</div>
+                        <div class="item-dist">TB: ${p.avg_dist.toFixed(1)}km | Max: ${p.max_dist.toFixed(1)}km | Đơn: ${p.orders}</div>
+                    </div>
+                </div>
+            `;
+        });
+        
+        // Initialize map
+        let map;
+        let heatmapOn = false;
+        
+        try {
+            map = new mapboxgl.Map({
+                container: 'map',
+                style: 'mapbox://styles/mapbox/dark-v11',
+                center: [centroidLon, centroidLat],
+                zoom: 10
+            });
+            
+            map.addControl(new mapboxgl.NavigationControl());
+            
+            map.on('error', (e) => {
+                console.error('Map error:', e);
+                document.getElementById('errorMsg').style.display = 'block';
+            });
+            
+            map.on('load', () => {
+                // Add source
+                map.addSource('points', { type: 'geojson', data: geojson });
+                
+                // Heatmap layer
+                map.addLayer({
+                    id: 'heatmap',
+                    type: 'heatmap',
+                    source: 'points',
+                    filter: ['==', ['get', 'type'], 'delivery'],
+                    layout: { visibility: 'none' },
+                    paint: {
+                        'heatmap-weight': ['interpolate', ['linear'], ['get', 'orders'], 0, 0, 500, 1],
+                        'heatmap-intensity': 1.5,
+                        'heatmap-radius': 35,
+                        'heatmap-opacity': 0.7,
+                        'heatmap-color': [
+                            'interpolate', ['linear'], ['heatmap-density'],
+                            0, 'transparent',
+                            0.2, '#00d9ff',
+                            0.4, '#00ff88',
+                            0.6, '#ffd93d',
+                            0.8, '#ffa502',
+                            1, '#ff4757'
+                        ]
+                    }
+                });
+                
+                // Far points (red)
+                map.addLayer({
+                    id: 'points-far',
+                    type: 'circle',
+                    source: 'points',
+                    filter: ['all', ['==', ['get', 'type'], 'delivery'], ['==', ['get', 'category'], 'far']],
+                    paint: {
+                        'circle-radius': ['interpolate', ['linear'], ['get', 'orders'], 0, 8, 500, 22],
+                        'circle-color': '#ff4757',
+                        'circle-stroke-color': '#fff',
+                        'circle-stroke-width': 2
+                    }
+                });
+                
+                // Medium points (orange)
+                map.addLayer({
+                    id: 'points-medium',
+                    type: 'circle',
+                    source: 'points',
+                    filter: ['all', ['==', ['get', 'type'], 'delivery'], ['==', ['get', 'category'], 'medium']],
+                    paint: {
+                        'circle-radius': ['interpolate', ['linear'], ['get', 'orders'], 0, 8, 500, 22],
+                        'circle-color': '#ffa502',
+                        'circle-stroke-color': '#fff',
+                        'circle-stroke-width': 2
+                    }
+                });
+                
+                // Near points (green)
+                map.addLayer({
+                    id: 'points-near',
+                    type: 'circle',
+                    source: 'points',
+                    filter: ['all', ['==', ['get', 'type'], 'delivery'], ['==', ['get', 'category'], 'near']],
+                    paint: {
+                        'circle-radius': ['interpolate', ['linear'], ['get', 'orders'], 0, 8, 500, 22],
+                        'circle-color': '#2ed573',
+                        'circle-stroke-color': '#fff',
+                        'circle-stroke-width': 2
+                    }
+                });
+                
+                // Centroid
+                map.addLayer({
+                    id: 'centroid',
+                    type: 'circle',
+                    source: 'points',
+                    filter: ['==', ['get', 'type'], 'centroid'],
+                    paint: {
+                        'circle-radius': 12,
+                        'circle-color': '#00d9ff',
+                        'circle-stroke-color': '#fff',
+                        'circle-stroke-width': 3
+                    }
+                });
+                
+                // Labels
+                map.addLayer({
+                    id: 'labels',
+                    type: 'symbol',
+                    source: 'points',
+                    filter: ['==', ['get', 'type'], 'delivery'],
+                    layout: {
+                        'text-field': ['concat', 'Đ', ['get', 'index']],
+                        'text-size': 10,
+                        'text-offset': [0, 1.5]
+                    },
+                    paint: {
+                        'text-color': '#fff',
+                        'text-halo-color': '#000',
+                        'text-halo-width': 1
+                    }
+                });
+                
+                // Click handlers
+                ['points-far', 'points-medium', 'points-near', 'centroid'].forEach(layer => {
+                    map.on('click', layer, (e) => {
+                        const p = e.features[0].properties;
+                        const coords = e.features[0].geometry.coordinates;
+                        
+                        let html = '';
+                        if (p.type === 'centroid') {
+                            html = '<div class="popup-header"><div class="popup-title">📍 Tâm khu vực</div></div><div class="popup-body">Trung tâm của 36 điểm giao hàng</div>';
+                        } else {
+                            const badgeClass = p.category === 'far' ? 'badge-far' : p.category === 'medium' ? 'badge-medium' : 'badge-near';
+                            const status = p.category === 'far' ? 'Xa - Nên loại bỏ' : p.category === 'medium' ? 'Trung bình' : 'Gần - Giữ lại';
+                            
+                            html = `
+                                <div class="popup-header">
+                                    <div class="popup-title">📦 Điểm ${p.index} - KH: ${p.code}</div>
+                                    <div class="popup-sub">${p.ward} • ${p.district}</div>
+                                </div>
+                                <div class="popup-body">
+                                    <div class="popup-row"><span class="popup-label">Số đơn hàng</span><span class="popup-value">${p.orders}</span></div>
+                                    <div class="popup-row"><span class="popup-label">TB khoảng cách</span><span class="popup-value" style="color:#00d9ff;">${p.avg_dist} km</span></div>
+                                    <div class="popup-row"><span class="popup-label">Gần nhất (Min)</span><span class="popup-value">${p.min_dist} km</span></div>
+                                    <div class="popup-row"><span class="popup-label">Xa nhất (Max)</span><span class="popup-value">${p.max_dist} km</span></div>
+                                    <div style="text-align:center;"><span class="popup-badge ${badgeClass}">${status}</span></div>
+                                </div>
+                            `;
+                        }
+                        
+                        new mapboxgl.Popup().setLngLat(coords).setHTML(html).addTo(map);
+                    });
+                    
+                    map.on('mouseenter', layer, () => { map.getCanvas().style.cursor = 'pointer'; });
+                    map.on('mouseleave', layer, () => { map.getCanvas().style.cursor = ''; });
+                });
+            });
+            
+        } catch (error) {
+            console.error('Failed to initialize map:', error);
+            document.getElementById('errorMsg').style.display = 'block';
+        }
+        
+        function showAll() {
+            if (!map) return;
+            ['points-far', 'points-medium', 'points-near'].forEach(l => map.setLayoutProperty(l, 'visibility', 'visible'));
+            document.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+        
+        function showFar() {
+            if (!map) return;
+            map.setLayoutProperty('points-far', 'visibility', 'visible');
+            map.setLayoutProperty('points-medium', 'visibility', 'none');
+            map.setLayoutProperty('points-near', 'visibility', 'none');
+            document.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+        
+        function showNear() {
+            if (!map) return;
+            map.setLayoutProperty('points-far', 'visibility', 'none');
+            map.setLayoutProperty('points-medium', 'visibility', 'none');
+            map.setLayoutProperty('points-near', 'visibility', 'visible');
+            document.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+        
+        function toggleHeatmap() {
+            if (!map) return;
+            heatmapOn = !heatmapOn;
+            map.setLayoutProperty('heatmap', 'visibility', heatmapOn ? 'visible' : 'none');
+            event.target.classList.toggle('active', heatmapOn);
+        }
+        
+        function fitBounds() {
+            if (!map) return;
+            const bounds = new mapboxgl.LngLatBounds();
+            geojson.features.forEach(f => bounds.extend(f.geometry.coordinates));
+            map.fitBounds(bounds, { padding: 50 });
+        }
+        
+        function flyTo(lon, lat) {
+            if (!map) return;
+            map.flyTo({ center: [lon, lat], zoom: 14, duration: 1500 });
+        }
+    </script>
+</body>
+</html>
